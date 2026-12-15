@@ -8,9 +8,18 @@ description = "Controlled remote access to Roblox Studio MCP"
 repository = "https://github.com/goldggs/Studio-Tool-Relay"
 publish = false
 
+[features]
+test-fixtures = []
+
+[[bin]]
+name = "mock-mcp"
+path = "tests/support/mock_mcp.rs"
+required-features = ["test-fixtures"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+jsonschema = { version = "0.66.1", default-features = false }
 
 [lints.rust]
 unsafe_code = "forbid"

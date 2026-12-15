@@ -16,12 +16,14 @@ not open a listener, start Studio, download anything, or create a tunnel.
 - Exact-request approval and rejection with an optional note.
 - In-memory duplicate detection, changed-payload conflicts, and bounded record count.
 - Dispatch-time policy checks and terminal uncertain-outcome state.
-- Automated core tests and CI configuration.
+- Session-scoped catalog and runtime JSON Schema validation before approval.
+- Bounded stdio MCP client and a synthetic subprocess test fixture.
+- Automated core/catalog/process tests and CI configuration.
 
 ## Planned
 
-Live tool discovery and schema validation, mock MCP process, ratatui interface,
-YAML configuration, official Studio MCP integration, authenticated HTTP access,
+Production Windows Studio integration, ratatui interface, YAML configuration,
+authenticated HTTP access,
 headless cloudflared, verified downloads, and prompted updates.
 
 No session-wide approval grants. Broader permission changes belong in settings.
@@ -34,8 +36,8 @@ target; the pure core can be tested on Linux as well.
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features
 ```
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,

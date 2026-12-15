@@ -1,7 +1,6 @@
 # Current request contract
 
-This is a Rust library contract, not a published HTTP API. HTTP routes and schema
-validation remain planned. Test tool `fixture_edit` is synthetic, not a Roblox tool.
+This is a Rust library contract, not a published HTTP API. HTTP routes remain planned. Runtime argument validation is implemented in the catalog adapter. Test tool `fixture_edit` is synthetic, not a Roblox tool.
 
 ## Identity
 
@@ -10,8 +9,7 @@ a tool ID, opaque resolved Studio target, and JSON-object arguments. The envelop
 rejects unknown fields. Submission checks a nonempty bounded target without control
 characters. This is not proof of tool existence or semantic validity.
 
-The future catalog adapter must resolve the target and validate the tool schema
-before submission. Do not expose the raw library as an authenticated-ready API.
+The catalog adapter validates the resolved target and tool schema before submission through Relay. Live target discovery is still pending. Do not expose the raw library as an authenticated-ready API.
 
 ## States
 

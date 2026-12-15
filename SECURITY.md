@@ -3,8 +3,8 @@
 ## Development status
 
 This is an incomplete foundation. Do not expose it as a public service or use it
-as a security boundary. No network listener, tunnel, token auth, Studio process,
-or updater is implemented yet. No independent audit has been performed.
+as a security boundary. No network listener, tunnel, token auth, production Studio launcher, or updater is
+implemented yet. A controlled-child MCP adapter exists for subprocess tests. No independent audit has been performed.
 
 ## Intended boundaries
 
@@ -23,9 +23,10 @@ be treated as untrusted data, not instructions.
 The single-owner request store freezes each submitted payload, checks exact-ID
 conflicts, prevents a second dispatch, retains denied/rejected records, and refuses
 new IDs when full. It is memory-only. Restart loses that history. It stores no
-results and performs no actual execution. It does not validate tool schemas,
-authenticate callers, or prevent a caller from creating a new ID for a repeated
-operation. These limits must not be described as global exactly-once execution.
+results and performs no actual execution. The raw store does not validate tool schemas. The Relay/catalog adapter does
+validate inputs before storage; see docs/catalog-and-mcp.md for restrictions.
+Neither layer authenticates callers or prevents a caller from creating a new ID
+for a repeated operation. These limits must not be described as global exactly-once execution.
 
 ## Reporting
 

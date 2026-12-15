@@ -41,7 +41,7 @@ impl AsRef<str> for Id {
 }
 
 /// One resolved immutable target and payload. Tool schemas are validated by a
-/// future catalog adapter before this value is submitted to the request store.
+/// catalog adapter before this value is submitted through Relay.
 /// studio_id is intentionally opaque: do not assume Roblox's identifier format.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

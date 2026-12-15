@@ -9,8 +9,8 @@ Install the toolchain declared in `rust-toolchain.toml`, including rustfmt and c
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features
 ```
 
 CI runs these on Windows and Linux. Linux checks exercise the portable foundation,
@@ -21,8 +21,9 @@ remote connectivity.
 
 Commit Cargo.lock. Review maintenance, licenses, features, transitive cost, and
 security before adding dependencies. The current serde dependency defines typed
-wire envelopes; serde_json handles MCP-compatible JSON values. Neither validates
-arbitrary tool argument schemas. A maintained runtime validator is still required.
+wire envelopes; serde_json handles MCP-compatible JSON values. The jsonschema
+dependency validates tool arguments at runtime; default features are disabled to exclude network/file retrieval. See docs/catalog-and-mcp.md for the
+supported profile and limits.
 
 ## Changes
 

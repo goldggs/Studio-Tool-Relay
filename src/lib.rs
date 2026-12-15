@@ -3,3 +3,7 @@
 pub mod model;
 pub mod policy;
 pub mod requests;
+
+pub mod catalog;
+pub mod mcp;
+pub mod relay;

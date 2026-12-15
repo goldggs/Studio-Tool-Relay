@@ -7,14 +7,18 @@
 | `src/main.rs` | Explicit nonfunctional development entry point |
 | `src/model.rs` | Identifier, resolved call envelope, permission and state types |
 | `src/policy.rs` | Exact tool-name policy lookup; unknown default Ask |
+| `src/catalog.rs` | Immutable discovered tool catalog and offline argument validation |
+| `src/relay.rs` | Local coordination; validation before request storage/approval |
+| `src/mcp.rs` | Bounded controlled-child stdio MCP client |
+| `tests/support/mock_mcp.rs` | Opt-in synthetic subprocess, not a real Studio adapter |
 | `src/requests.rs` | Single-owner request lifecycle and duplicate detection |
 | `tests/requests.rs` | Behavioral and adversarial core tests using synthetic tools |
 
-No HTTP, terminal, filesystem, process, or network behavior belongs in the core.
+No HTTP, terminal, filesystem, process, or network behavior belongs in the domain/state core. The MCP module is a separate process adapter. See [its contract](catalog-and-mcp.md).
 
 ## Planned adapters
 
-- Catalog: official MCP discovery and maintained runtime schema validation.
+- Catalog follow-up: broader schema compatibility, resource isolation, and catalog revisions.
 - MCP worker: owns serialized stdio and correlates results.
 - HTTP: auth, resource limits, validated envelopes, status/result retrieval.
 - TUI: typed actions and read-only rendering of state; no business logic in draw.
