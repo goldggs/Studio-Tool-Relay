@@ -1,0 +1,5 @@
+//! Transport-independent request and approval foundation.
+//! No network listener or Studio process is implemented yet.
+pub mod model;
+pub mod policy;
+pub mod requests;

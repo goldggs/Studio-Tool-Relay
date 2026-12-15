@@ -1,0 +1,46 @@
+# Studio Tool Relay
+
+Controlled remote access to Roblox Studio MCP.
+
+A Windows-native Rust TUI for connecting a remote agent to local Studio through
+an ephemeral Cloudflare tunnel, with tool permissions and exact-request approval.
+
+**Status: early development. Not a usable relay or a security-reviewed release.**
+The current executable only reports that the runtime is not implemented. It does
+not open a listener, start Studio, download anything, or create a tunnel.
+
+## Implemented
+
+- Transport-independent request state machine and typed request envelopes.
+- Allow / Ask / Deny policy foundation; unspecified tools default to Ask.
+- Exact-request approval and rejection with an optional note.
+- In-memory duplicate detection, changed-payload conflicts, and bounded record count.
+- Dispatch-time policy checks and terminal uncertain-outcome state.
+- Automated core tests and CI configuration.
+
+## Planned
+
+Live tool discovery and schema validation, mock MCP process, ratatui interface,
+YAML configuration, official Studio MCP integration, authenticated HTTP access,
+headless cloudflared, verified downloads, and prompted updates.
+
+No session-wide approval grants. Broader permission changes belong in settings.
+No conversational UI, shell prompt, or AI assistant inside the application.
+
+## Development
+
+Rust 1.85.1 is pinned for the current foundation. Windows is the application
+target; the pure core can be tested on Linux as well.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
+
+See [AGENTS.md](AGENTS.md) for the agent documentation index,
+[the current status](docs/status.md), and [the phase plan](docs/planning/PHASES.md).
+
+## License
+
+MIT. This project is independent of Roblox and Cloudflare.
