@@ -5,7 +5,9 @@
 - **Phase 1: functional core exit criteria met, Windows/Linux CI passed.** See the evidence ledger and
   supported-profile limits. This is not a finished app or a security certification.
 - **Phase 0: code/design deliverables prepared; two gates remain open:** live
-  Windows Studio verification and a successful authenticated Arena/tunnel round trip.
+  Windows Studio content verification and a successful authenticated Arena/tunnel
+  round trip. Live initialization/discovery passed; the saved 47-tool catalog
+  passes offline validation after the enum-budget correction.
   The user approved the layout, initial keys and / action picker on 2026-12-15.
 - Phase 2 TUI and later phases have not started.
 
@@ -21,12 +23,14 @@ and deduplication; typed errors and uncertain outcomes; nonblocking local execut
 owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
-Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **59 integration tests
+Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **61 integration tests
 pass**. Implementation commit c321d8c passed both Windows/Linux CI; the evidence ledger
 links to that run. Later documentation-only approval updates do not alter the
-implementation tested. The first user-run Windows probe passed initialization but hit the old 64 KiB
-discovery limit. The revised discovery bound still needs a successful user rerun.
-See [the first-run evidence](evidence/windows-probe-first-run.md).
+implementation tested. The second user-run Windows probe discovered 47 tools. Its schema-profile
+rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
+After separating schema/argument container budgets, the full returned catalog
+passes offline validation. Live content execution remains unverified.
+See [the second-run evidence](evidence/windows-probe-second-run.md).
 The default executable is still an explicit nonfunctional placeholder.
 
 ## Current contracts and next work

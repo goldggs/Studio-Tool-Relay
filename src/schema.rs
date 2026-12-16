@@ -95,18 +95,40 @@ fn visit(
     true
 }
 
-/// Bound argument/JSON traversal independently of encoded byte count.
+/// Bound argument traversal independently of encoded byte count.
 pub fn bounded_json(value: &Value, depth: usize, nodes: &mut usize) -> bool {
+    bounded_structure(value, depth, nodes, 256)
+}
+
+/// Schemas describe possible values, not a single argument payload. For example,
+/// Studio's keyboard schema enumerates more than 256 possible keys. Keep the
+/// depth/node/byte budgets but allow larger schema containers independently.
+pub fn bounded_schema_json(value: &Value, depth: usize, nodes: &mut usize) -> bool {
+    bounded_structure(value, depth, nodes, 1024)
+}
+
+fn bounded_structure(
+    value: &Value,
+    depth: usize,
+    nodes: &mut usize,
+    collection_limit: usize,
+) -> bool {
     if depth > 32 || *nodes == 0 {
         return false;
     }
     *nodes -= 1;
     match value {
         Value::Array(values) => {
-            values.len() <= 256 && values.iter().all(|v| bounded_json(v, depth + 1, nodes))
+            values.len() <= collection_limit
+                && values
+                    .iter()
+                    .all(|v| bounded_structure(v, depth + 1, nodes, collection_limit))
         }
         Value::Object(values) => {
-            values.len() <= 256 && values.values().all(|v| bounded_json(v, depth + 1, nodes))
+            values.len() <= collection_limit
+                && values
+                    .values()
+                    .all(|v| bounded_structure(v, depth + 1, nodes, collection_limit))
         }
         _ => true,
     }

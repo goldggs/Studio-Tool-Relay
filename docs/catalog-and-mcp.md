@@ -37,7 +37,8 @@ honored; no arbitrary dropping/coercion of arguments.
 Budgets:
 - 256 tools, 1 MiB aggregate serialized catalog, 4 KiB description/tool.
 - 32 KiB/schema and prepared argument object.
-- JSON depth 32, 4096 visited JSON nodes, 256 entries/container.
+- JSON depth 32 and 4096 visited JSON nodes. Schema containers allow 1024
+  entries (including enums); agent argument containers remain capped at 256.
 - At most 512 schema-position visits, reference stack depth 16.
 - Regex backtracking 10,000; compiled regex 256 KiB and lazy DFA cache 1 MiB.
 - At most 8 errors; each instance/schema path at most 512 characters.

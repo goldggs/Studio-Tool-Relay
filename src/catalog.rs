@@ -71,7 +71,7 @@ impl Catalog {
                     .map_err(|_| Error::InvalidSchema)?
                     .len()
                     > MAX_SCHEMA_BYTES
-                || !within_depth(&tool.input_schema, 0)
+                || !schema::bounded_schema_json(&tool.input_schema, 0, &mut 4096)
             {
                 return Err(Error::InvalidSchema);
             }

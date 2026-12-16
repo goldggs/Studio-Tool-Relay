@@ -161,7 +161,7 @@ fn recursive_and_large_schema_graphs_are_rejected() {
     }
     assert!(
         Catalog::new(vec![tool(
-            json!({"allOf":vec![json!({"type":"object"});257]})
+            json!({"allOf":vec![json!({"type":"object"});513]})
         )])
         .is_err()
     );
@@ -184,5 +184,42 @@ fn correction_errors_include_expected_shape_but_not_received_secrets() -> Result
     assert!(errors.iter().any(|e| e.path == "/count"
         && e.expected == Some(json!("integer"))
         && e.received_type == "string"));
+    Ok(())
+}
+
+#[test]
+fn schema_enum_over_256_keeps_exact_validation() -> Result<(), Error> {
+    let keys: Vec<_> = (0..292).map(|n| format!("Key{n}")).collect();
+    let c = Catalog::new(vec![tool(json!({
+        "type":"object", "properties":{"key_code":{"type":"string","enum":keys}},
+        "required":["key_code"], "additionalProperties":false
+    }))])?;
+    assert!(c.prepare(call(json!({"key_code":"Key291"}))).is_ok());
+    assert!(matches!(
+        c.prepare(call(json!({"key_code":"Key292"}))),
+        Err(Error::InvalidArguments(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn schema_container_bound_is_independent_from_argument_bound() -> Result<(), Error> {
+    let enum_schema = |count| {
+        let choices: Vec<_> = (0..count).map(|n| format!("Value{n}")).collect();
+        json!({"type":"object","properties":{"choice":{"enum":choices}}})
+    };
+    assert!(Catalog::new(vec![tool(enum_schema(1024))]).is_ok());
+    assert!(matches!(
+        Catalog::new(vec![tool(enum_schema(1025))]),
+        Err(Error::InvalidSchema)
+    ));
+    let c = Catalog::new(vec![tool(
+        json!({"type":"object","properties":{"values":{"type":"array"}}}),
+    )])?;
+    assert!(c.prepare(call(json!({"values":vec![0;256]}))).is_ok());
+    assert_eq!(
+        c.prepare(call(json!({"values":vec![0;257]}))),
+        Err(Error::ArgumentLimit)
+    );
     Ok(())
 }

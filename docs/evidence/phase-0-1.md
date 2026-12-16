@@ -9,7 +9,7 @@ and approvals; a written checklist is not proof that a live system worked.
 | --- | --- | --- |
 | Repository, MIT, contributor/agent entry points | Complete | Root files, committed history |
 | Official Windows startup and inventory research | Complete as documentation research | Official Roblox MCP page checked, cmd.exe /c %LOCALAPPDATA%\\Roblox\\mcp.bat, stdio, explicit studio_id, 33 documented tools |
-| Live Windows Studio initialize/discovery/schema/content verification | **Partial: initialization passed; discovery failed on old frame limit** | [First user probe](windows-probe-first-run.md); revised probe needs rerun; hosted Windows mock CI is not live Studio proof |
+| Live Windows Studio initialize/discovery/schema/content verification | **Discovery passed; 47 schemas pass corrected offline profile; live content unverified** | [Second user probe and offline replay](windows-probe-second-run.md); no tools/call sent |
 | Authenticated HTTPS tunnel round trip from Arena | **Attempted, failed** | Disposable probe below; generated hostname did not resolve from this sandbox |
 | API/error/session/recovery contract | Complete as design | docs/api.md, requests.md, execution.md; no HTTP server claimed |
 | Main/approval layout and initial keys | **Approved by user** | User selected Approve the baseline, including the / picker, on 2026-12-15; docs/ui-spec.md |
@@ -101,7 +101,7 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
 ```
 
-Result: formatting and Clippy pass; **59 integration tests pass**. Linux build used
+Result: formatting and Clippy pass; **61 integration tests pass**. Linux build used
 an ephemeral target directory with debug symbols disabled to avoid slow workspace
 linking. This does not change the source/lockfile or establish Windows runtime proof.
 

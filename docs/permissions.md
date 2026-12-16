@@ -56,3 +56,32 @@ Approving subagent approves a powerful delegation request. The relay cannot revi
 internal operations performed inside one approved upstream call. Approved Luau is
 not sandboxed. Captures/video and external content can consume resources or expose
 sensitive content even when they do not edit a script.
+
+## Observed Windows inventory follow-up
+
+The user's second probe discovered 47 tools, versus the earlier 33-tool website
+baseline. Discovery is authoritative; no execution was attempted. Existing exact
+preset entries stay unchanged. The website's `skill` name was not discovered;
+there is no automatic rename or approval transfer to similarly named tools.
+These 15 observed names absent from the earlier table all remain **Ask**:
+
+- `open_cloud_invoke`
+- `get_roblox_skill`
+- `list_plugin_actions`
+- `auto_setup_avatar`
+- `list_plugin_guis`
+- `capture_plugin_gui`
+- `open_plugin`
+- `create_skill`
+- `generate_scene`
+- `segment_mesh`
+- `list_roblox_skills`
+- `generate_texture`
+- `get_best_practices`
+- `video_capture`
+- `edit_skill`
+
+In particular, Open Cloud calls can have remote write/upload effects and plugin or
+skill operations can carry broader behavior. Do not auto-allow new names based on
+read-sounding labels or server annotations. An explicit settings decision, not a
+schema-compatibility fix, is required to change these defaults.
