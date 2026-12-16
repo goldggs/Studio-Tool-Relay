@@ -40,3 +40,25 @@ success is claimed. The user must run the guided package, share its explicitly
 consented synthetic connection file while it stays live, then stop it and return
 the privacy-minimized report. See ../verification.md for evidence collection.
 Documentation-only ledger updates after this commit do not alter the tested code.
+
+
+## Registration-aware v2 package
+
+Implementation: 11324d6. Verified successful CI:
+https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49769186105 .
+70 Linux / 71 Windows integration tests and three Python tests pass. Windows
+PowerShell pinned download verification, process-tree test and release build pass.
+Archive manifest, source commit and all included SHA-256 checksums verified after
+API download. Package filenames remain the same; delivered ZIP has a -v2 suffix.
+
+Executable SHA-256:
+`96c70a4e1c7abf7d30ee19cccbd52bfe5af67799d71f0e72463903fbb5b6af4a`
+
+ZIP SHA-256:
+`d326d78e97efa041e858203706bf3421e22fc95318ec5c6cb1d47a78d7e91f19`
+
+Changes: bounded registration polling before target selection, no prompt on empty
+registration, explicit unavailable report and numbered selection of real IDs only.
+No authentication settings are changed; no additional target/write retries.
+This addresses harness behavior, not proof that the user's Studio registration
+issue is fixed. See studio-registration-empty.md. Live content/tunnel gates remain.

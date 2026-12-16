@@ -23,12 +23,11 @@ and deduplication; typed errors and uncertain outcomes; nonblocking local execut
 owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
-Current local checks on Rust 1.89.0 pass: formatting, Clippy and **70 Linux
-integration tests**, plus three Python helper tests. The previous package's
-implementation 36d38f5 passed Windows/Linux CI (67 Linux / 68 Windows tests),
-including Windows PowerShell download verification and job termination. See
-[that package's build evidence](evidence/verification-package-build.md).
-The readiness revision needs its own Windows CI result (71 expected tests).
+Rust 1.89.0 checks pass: formatting, Clippy, **70 Linux / 71 Windows integration
+tests**, plus three Python helper tests. Readiness implementation 11324d6 passed
+both CI jobs, including downloader verification and Windows process-job cleanup.
+See [the package build evidence](evidence/verification-package-build.md).
+Documentation-only evidence updates do not alter that tested implementation.
 
 The second user-run Windows probe discovered 47 tools. Its schema-profile
 rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
@@ -65,5 +64,4 @@ Production default Client descendant ownership is unchanged by the harness job.
 The returned content-test report contained studios=[] even with a saved place.
 The next harness revision distinguishes MCP/schema discovery from live Studio
 registration: bounded same-client enumeration polling, no empty-list target prompt,
-numbered selection from actual IDs and explicit unavailable status. Its CI/build
-must be checked independently; it does not establish successful live registration.
+numbered selection from actual IDs and explicit unavailable status. Its own CI/build passed; that does not establish successful live registration.

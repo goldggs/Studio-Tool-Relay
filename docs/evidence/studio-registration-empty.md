@@ -33,8 +33,10 @@ client termination or authentication/config changes are performed.
 Three new synthetic tests cover delayed registration, permanent empty registration,
 numbered/cancelled/invalid selection, malformed/conflicting/duplicate identifiers
 and immediate propagation of enumeration/transport errors. Formatting, Clippy and
-70 Linux integration tests pass locally. The Windows build requires its own CI
-result and live readiness still needs a user rerun.
+70 Linux integration tests pass locally. Implementation 11324d6 subsequently
+passed Windows/Linux CI (71 Windows tests), including the rebuilt package:
+https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49769186105 .
+Live readiness still needs a user rerun; this is not a confirmed root-cause fix.
 
 Research supporting hypotheses, not a diagnosis of this user's machine:
 
