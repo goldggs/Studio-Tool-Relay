@@ -22,7 +22,7 @@ owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
 Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **59 integration tests
-pass**. Implementation commit f10aaa3 passed both Windows/Linux CI; the evidence ledger
+pass**. Implementation commit c321d8c passed both Windows/Linux CI; the evidence ledger
 links to that run. Later documentation-only approval updates do not alter the
 implementation tested. The first user-run Windows probe passed initialization but hit the old 64 KiB
 discovery limit. The revised discovery bound still needs a successful user rerun.

@@ -22,7 +22,7 @@ Interpretation:
 - The empty YAML is expected for this failure: the original probe writes its report
   only after successful discovery. It is not evidence of an incorrect user setup.
 
-Correction under verification: allow a bounded 2 MiB incoming frame specifically
+Correction in implementation commit c321d8c: allow a bounded 2 MiB incoming frame specifically
 while awaiting tools/list, retaining the ordinary 64 KiB limit for initialization,
 calls, idle traffic and outbound frames. The continuously waiting reader observes
 limit changes after reads, rather than snapshotting the old cap before it blocks.
@@ -34,5 +34,10 @@ still applies its separate 1 MiB normalized catalog and per-schema limits.
 Regression tests cover a valid catalog over 64 KiB, repeated discovery, restoration
 of the ordinary call limit and rejection above 2 MiB. The next probe also reports
 catalog bytes/count and a typed schema-profile failure rather than only a boolean.
-A replacement binary must pass checks/build before distribution. Do not mark the
+Local formatting, all 59 integration tests and Clippy passed. Both Windows and
+Linux CI passed: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49760756501 .
+The replacement package was downloaded from that Windows CI artifact and its
+source commit and all included checksums verified. Executable SHA-256:
+`bc0521950ff217645a3ed581ae0f3adec4afe86c7d246abb2396dd95ae201c1a`.
+This verifies the replacement build, not real Studio discovery. Do not mark the
 live Windows discovery gate passed until the user returns a successful report.

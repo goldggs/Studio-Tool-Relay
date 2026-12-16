@@ -76,10 +76,10 @@ before sharing/committing. A real Studio inventory can differ from website docs.
 
 ## Phase 1: local core with mock Studio
 
-**Functional exit criteria met; implementation commit f10aaa3 passed Windows and
+**Functional exit criteria met; implementation commit c321d8c passed Windows and
 Linux CI.** The core is not a public relay or security certification.
-Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49685161678 .
-Documentation-only approval updates after that commit do not alter the code tested.
+Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49760756501 .
+Documentation-only evidence updates after that commit do not alter the code tested.
 
 | Requirement | Implemented evidence |
 | --- | --- |
