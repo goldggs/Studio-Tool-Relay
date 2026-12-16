@@ -76,9 +76,9 @@ before sharing/committing. A real Studio inventory can differ from website docs.
 
 ## Phase 1: local core with mock Studio
 
-**Functional exit criteria met; implementation commit c321d8c passed Windows and
+**Functional exit criteria met; implementation commit 36d38f5 passed Windows and
 Linux CI.** The core is not a public relay or security certification.
-Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49760756501 .
+Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49766429287 .
 Documentation-only evidence updates after that commit do not alter the code tested.
 
 | Requirement | Implemented evidence |
@@ -101,7 +101,7 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
 ```
 
-Result: formatting and Clippy pass; **61 integration tests pass**. Linux build used
+Result: formatting and Clippy pass; **67 Linux / 68 Windows integration tests pass**, plus three Python helper tests. Linux build used
 an ephemeral target directory with debug symbols disabled to avoid slow workspace
 linking. This does not change the source/lockfile or establish Windows runtime proof.
 
@@ -113,3 +113,9 @@ flood controls, signed updates and independent adversarial review remain later
 phases. The supported schema profile is finite/offline, not arbitrary recursive
 JSON Schema or a formal CPU/heap sandbox. Reconnection requires a new session, never
 silently reuses approvals. No live Studio tool execution is claimed.
+
+
+The guided final-gate package is now available. Its [build evidence](verification-package-build.md)
+records exact artifact hashes, passing CI and the separate verified download test.
+The [verification guide](../verification.md) specifies consent and independent
+Arena-side checks. Shipping this harness does not close its live evidence gates.

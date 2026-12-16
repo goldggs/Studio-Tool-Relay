@@ -23,10 +23,13 @@ and deduplication; typed errors and uncertain outcomes; nonblocking local execut
 owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
-Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **67 integration tests
-pass locally on Linux** (68 on Windows including its Job Object test). Implementation commit c321d8c passed both Windows/Linux CI; the evidence ledger
-links to that run. Later documentation-only approval updates do not alter the
-implementation tested. The newer verification harness requires its own CI result. The second user-run Windows probe discovered 47 tools. Its schema-profile
+Pinned Rust 1.89.0 checks pass: formatting, Clippy, **67 Linux / 68 Windows
+integration tests**, plus three Python helper tests. Implementation commit 36d38f5
+passed both Windows/Linux CI, including Windows PowerShell download verification
+and job termination. See [the package build evidence](evidence/verification-package-build.md).
+Documentation-only evidence updates do not change that tested implementation.
+
+The second user-run Windows probe discovered 47 tools. Its schema-profile
 rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
 After separating schema/argument container budgets, the full returned catalog
 passes offline validation. Live content execution remains unverified.
