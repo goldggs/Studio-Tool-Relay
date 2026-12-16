@@ -22,3 +22,25 @@ jobs:
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --locked --all-features
+      - name: Build Windows discovery test package
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          cargo build --locked --release --example probe_studio
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force probe-package | Out-Null
+          Copy-Item target/release/examples/probe_studio.exe probe-package/studio-discovery-probe.exe
+          Copy-Item tools/windows-probe/run-test.cmd,tools/windows-probe/README.txt probe-package/
+          "Source commit: $env:GITHUB_SHA" | Set-Content probe-package/BUILD.txt
+          Get-ChildItem probe-package -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content probe-package/SHA256SUMS.txt
+      - name: Upload Windows discovery test package
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: studio-discovery-probe-windows-x64
+          path: probe-package/
+          if-no-files-found: error
+          retention-days: 30
