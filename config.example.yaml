@@ -1,0 +1,13 @@
+# Balanced defaults. Exact tool overrides only. No credentials belong here.
+schema_version: 1
+mcp_timeout_seconds: 30
+limits:
+  records: 128
+  call_bytes: 32768
+  result_bytes: 65536
+  total_result_bytes: 8388608
+  queue_seconds: 30
+tools:
+  execute_luau: ask
+  multi_edit: ask
+  save_place: ask

@@ -61,6 +61,7 @@ impl Session {
         self.relay.retained_result_bytes()
     }
     pub fn submit(&mut self, id: Id, call: Call) -> Result<&Record, Error> {
+        self.observe_idle();
         // Existing identities remain retrievable after session retirement.
         if self.closed && self.relay.get(&id).is_none() {
             return Err(Error::Closed);
@@ -69,6 +70,7 @@ impl Session {
     }
     /// These are local operator actions, not callable through the agent API.
     pub fn approve(&mut self, id: &Id) -> Result<(), Error> {
+        self.observe_idle();
         self.relay.approve(id).map_err(Error::Relay)
     }
     pub fn reject(&mut self, id: &Id, note: Option<String>) -> Result<(), Error> {
@@ -79,6 +81,7 @@ impl Session {
     }
     /// Returns false when a stricter policy returned the request to Ask/Denied.
     pub fn start(&mut self, id: &Id) -> Result<bool, Error> {
+        self.observe_idle();
         if self.closed {
             return Err(Error::Closed);
         }
@@ -113,6 +116,7 @@ impl Session {
     pub fn poll(&mut self) -> Result<Option<Id>, Error> {
         self.relay.expire();
         let Some(id) = self.active.clone() else {
+            self.observe_idle();
             return Ok(None);
         };
         let Some(response) = self.client.poll_call() else {
@@ -145,6 +149,14 @@ impl Session {
     }
     pub fn disconnect(&mut self) {
         self.retire(Failure::Disconnected);
+    }
+    fn observe_idle(&mut self) {
+        if !self.closed
+            && self.active.is_none()
+            && let Err(error) = self.client.check_idle()
+        {
+            self.retire(cause(&error));
+        }
     }
     fn retire(&mut self, reason: Failure) {
         self.relay.disconnect(reason);

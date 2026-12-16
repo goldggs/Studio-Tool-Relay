@@ -7,6 +7,8 @@
 | `src/main.rs` | Explicit nonfunctional development entry point |
 | `src/model.rs` | Identifier, resolved call envelope, permission and state types |
 | `src/policy.rs` | Exact tool-name policy lookup; unknown default Ask |
+| `src/config.rs` | Bounded YAML parsing, validation and staged in-memory replacement |
+| `src/schema.rs` | Finite schema graph/reference/resource profile |
 | `src/catalog.rs` | Immutable discovered tool catalog and offline argument validation |
 | `src/relay.rs` | Local coordination; validation before request storage/approval |
 | `src/mcp.rs` | Bounded controlled-child stdio MCP client |
@@ -19,7 +21,7 @@ No HTTP, terminal, filesystem, process, or network behavior belongs in the domai
 
 ## Planned adapters
 
-- Catalog follow-up: broader schema compatibility, resource isolation, and catalog revisions.
+- Catalog follow-up: live Studio profile verification and independent adversarial hardening.
 - MCP worker: owns serialized stdio and correlates results.
 - HTTP: auth, resource limits, validated envelopes, status/result retrieval.
 - TUI: typed actions and read-only rendering of state; no business logic in draw.

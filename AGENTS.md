@@ -3,15 +3,16 @@
 Read this index before changing Studio Tool Relay. This is conventional developer
 infrastructure, not a conversational application.
 
-1. [Current status and blockers](docs/status.md): implemented versus planned.
-2. [Architecture and extension map](docs/architecture.md): ownership and boundaries.
-3. [Request contract](docs/requests.md): lifecycle, approval, deduplication, limits.
-4. [Execution owner](docs/execution.md): nonblocking calls, result recovery and cancellation.
-5. [Catalog and MCP contract](docs/catalog-and-mcp.md): validation profile and process limits.
-6. [Security policy](SECURITY.md): threat boundaries and reporting.
-7. [Contributing](CONTRIBUTING.md): verified local checks and change expectations.
-8. [Phase plan](docs/planning/PHASES.md): intended delivery sequence.
-9. [Historical design notes](docs/planning/DESIGN.md): context, not a runtime contract.
+1. [Status](docs/status.md) and [phase evidence](docs/evidence/phase-0-1.md): implementations versus remaining gates.
+2. [Architecture](docs/architecture.md): module map and extension boundaries.
+3. [Requests](docs/requests.md) and [execution](docs/execution.md): lifecycle, retention, cancellation.
+4. [Catalog/MCP](docs/catalog-and-mcp.md): discovery, offline validation profile, framing.
+5. [Configuration](docs/configuration.md) and [permissions](docs/permissions.md): validated YAML and exact defaults.
+6. [HTTP contract](docs/api.md): future routes, authentication and recovery semantics.
+7. [UI proposal](docs/ui-spec.md): awaiting user layout/interaction review, not an implemented TUI.
+8. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
+9. [Contributing](CONTRIBUTING.md): checks and change expectations.
+10. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.
 
 ## Non-negotiable rules
 

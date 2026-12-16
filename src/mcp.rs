@@ -1,12 +1,14 @@
-//! Bounded newline-delimited stdio client for a controlled child process.
-//! No shell construction, network transport, retries or automatic tool selection.
+//! Bounded stdio MCP client with continuous idle-event observation.
 use crate::{catalog::Tool, model::Call};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeSet,
     io::{BufRead, BufReader, Read, Write},
     process::{Child, Command, Stdio},
-    sync::mpsc::{self, Receiver, SyncSender},
+    sync::{
+        Arc, Mutex,
+        mpsc::{self, Receiver, SyncSender},
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -16,7 +18,6 @@ const MAX_FRAME: usize = 64 * 1024;
 const MAX_NOTIFICATIONS: usize = 16;
 const MAX_PAGES: usize = 16;
 const MAX_TOOLS: usize = 256;
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
     Spawn,
@@ -25,26 +26,33 @@ pub enum Error {
     Timeout,
     FrameLimit,
     Protocol,
+    CatalogChanged,
     Remote { code: i64 },
     Closed,
     CatalogLimit,
 }
 struct Work {
     frame: Vec<u8>,
-    id: Option<u64>,
+    acknowledge: bool,
 }
+enum Event {
+    Frame(Value),
+    Written,
+    Failed(Error),
+}
+type Fault = Arc<Mutex<Option<Error>>>;
 
 pub struct Client {
     child: Child,
     tx: Option<SyncSender<Work>>,
-    rx: Receiver<Result<Value, Error>>,
+    rx: Receiver<Event>,
+    fault: Fault,
     deadline: Duration,
     next_id: u64,
-    pending_call: Option<Instant>,
+    pending_call: Option<(u64, Instant)>,
 }
 impl Client {
-    /// `Command` must be constructed by trusted local setup, never agent input.
-    /// Timeout or protocol corruption kills the session; a write may have happened.
+    /// Trusted local command only. Startup does not execute any Studio tool.
     pub fn spawn(command: &mut Command, deadline: Duration) -> Result<Self, Error> {
         let mut child = command
             .stdin(Stdio::piped())
@@ -52,35 +60,61 @@ impl Client {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|_| Error::Spawn)?;
-        let pipes = child.stdin.take().zip(child.stdout.take());
-        let Some((mut input, output)) = pipes else {
+        let Some((mut input, output)) = child.stdin.take().zip(child.stdout.take()) else {
             let _ = child.kill();
             let _ = child.wait();
             return Err(Error::Spawn);
         };
         let (tx, work_rx) = mpsc::sync_channel::<Work>(1);
-        let (result_tx, rx) = mpsc::sync_channel(1);
-        // Writes run on the I/O worker too: a child not reading stdin must not
-        // block the caller past its receive deadline.
-        let worker = thread::Builder::new()
-            .name("mcp-stdio".into())
+        let (events, rx) = mpsc::sync_channel(16);
+        let fault: Fault = Arc::new(Mutex::new(None));
+        let read_events = events.clone();
+        let read_fault = fault.clone();
+        let reader = thread::Builder::new()
+            .name("mcp-read".into())
             .spawn(move || {
                 let mut output = BufReader::new(output);
-                while let Ok(work) = work_rx.recv() {
-                    let result = (|| {
-                        input.write_all(&work.frame).map_err(|_| Error::Io)?;
-                        input.flush().map_err(|_| Error::Io)?;
-                        match work.id {
-                            Some(id) => read_response(&mut output, id),
-                            None => Ok(Value::Null),
+                loop {
+                    match read_frame(&mut output) {
+                        Ok(frame) => {
+                            if frame.get("method").and_then(Value::as_str)
+                                == Some("notifications/tools/list_changed")
+                            {
+                                signal_failure(&read_fault, &read_events, Error::CatalogChanged);
+                                break;
+                            }
+                            if read_events.try_send(Event::Frame(frame)).is_err() {
+                                signal_failure(&read_fault, &read_events, Error::Protocol);
+                                break;
+                            }
                         }
-                    })();
-                    if result_tx.send(result).is_err() {
+                        Err(error) => {
+                            signal_failure(&read_fault, &read_events, error);
+                            break;
+                        }
+                    }
+                }
+            });
+        let write_fault = fault.clone();
+        let writer = thread::Builder::new()
+            .name("mcp-write".into())
+            .spawn(move || {
+                while let Ok(work) = work_rx.recv() {
+                    if input
+                        .write_all(&work.frame)
+                        .and_then(|_| input.flush())
+                        .is_err()
+                    {
+                        signal_failure(&write_fault, &events, Error::Io);
+                        break;
+                    }
+                    if work.acknowledge && events.try_send(Event::Written).is_err() {
+                        signal_failure(&write_fault, &events, Error::Protocol);
                         break;
                     }
                 }
             });
-        if worker.is_err() {
+        if reader.is_err() || writer.is_err() {
             let _ = child.kill();
             let _ = child.wait();
             return Err(Error::Spawn);
@@ -89,18 +123,12 @@ impl Client {
             child,
             tx: Some(tx),
             rx,
+            fault,
             deadline,
             next_id: 1,
             pending_call: None,
         };
-        let initialized = client.request(
-            "initialize",
-            json!({
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {},
-                "clientInfo": {"name": "studio-tool-relay", "version": env!("CARGO_PKG_VERSION")}
-            }),
-        )?;
+        let initialized=client.request("initialize",json!({"protocolVersion":PROTOCOL_VERSION,"capabilities":{},"clientInfo":{"name":"studio-tool-relay","version":env!("CARGO_PKG_VERSION")}}))?;
         if initialized.get("protocolVersion").and_then(Value::as_str) != Some(PROTOCOL_VERSION)
             || !initialized
                 .pointer("/capabilities/tools")
@@ -109,7 +137,7 @@ impl Client {
             return Err(Error::Protocol);
         }
         client.exchange(
-            json!({"jsonrpc":"2.0", "method":"notifications/initialized"}),
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
             None,
         )?;
         Ok(client)
@@ -126,63 +154,116 @@ impl Client {
     pub fn disconnect(&mut self) {
         self.close();
     }
+    fn fault(&self) -> Option<Error> {
+        self.fault
+            .lock()
+            .map(|f| f.clone())
+            .unwrap_or(Some(Error::Protocol))
+    }
+    /// Drain idle notices and reject a stale catalog, stray response, EOF or flood.
+    /// Call immediately before dispatch as well as on each idle event-loop tick.
+    pub fn check_idle(&mut self) -> Result<(), Error> {
+        if self.pending_call.is_some() {
+            return Err(Error::Busy);
+        }
+        if self.is_closed() {
+            return Err(Error::Closed);
+        }
+        let check = (|| {
+            if let Some(error) = self.fault() {
+                return Err(error);
+            }
+            for _ in 0..MAX_NOTIFICATIONS {
+                match self.rx.try_recv() {
+                    Ok(Event::Frame(frame)) if is_notification(&frame) => {}
+                    Ok(Event::Failed(error)) => return Err(error),
+                    Ok(_) => return Err(Error::Protocol),
+                    Err(mpsc::TryRecvError::Empty) => return Ok(()),
+                    Err(_) => return Err(Error::Closed),
+                }
+            }
+            Err(Error::Protocol)
+        })();
+        if check.is_err() {
+            self.close();
+        }
+        check
+    }
     fn enqueue(&mut self, frame: Value, id: Option<u64>) -> Result<(), Error> {
         let mut frame = serde_json::to_vec(&frame).map_err(|_| Error::Protocol)?;
         if frame.len() >= MAX_FRAME {
             return Err(Error::FrameLimit);
         }
         frame.push(b'\n');
-        let sent = self
+        if self
             .tx
             .as_ref()
             .ok_or(Error::Closed)?
-            .try_send(Work { frame, id });
-        if sent.is_err() {
+            .try_send(Work {
+                frame,
+                acknowledge: id.is_none(),
+            })
+            .is_err()
+        {
             self.close();
             return Err(Error::Closed);
         }
         Ok(())
     }
-    fn exchange(&mut self, frame: Value, id: Option<u64>) -> Result<Value, Error> {
-        if self.pending_call.is_some() {
-            return Err(Error::Busy);
-        }
-        self.enqueue(frame, id)?;
-        let response = match self.rx.recv_timeout(self.deadline) {
-            Ok(value) => value,
-            Err(mpsc::RecvTimeoutError::Timeout) => Err(Error::Timeout),
-            Err(_) => Err(Error::Closed),
+    fn next_id(&mut self) -> Result<u64, Error> {
+        let id = self.next_id;
+        let Some(next) = id.checked_add(1) else {
+            self.close();
+            return Err(Error::Closed);
         };
-        self.check_transport(response)
+        self.next_id = next;
+        Ok(id)
     }
-    fn check_transport(&mut self, response: Result<Value, Error>) -> Result<Value, Error> {
-        if response
+    fn exchange(&mut self, frame: Value, id: Option<u64>) -> Result<Value, Error> {
+        self.check_idle()?;
+        self.enqueue(frame, id)?;
+        let result = self.wait_response(id);
+        self.check_transport(result)
+    }
+    fn wait_response(&mut self, id: Option<u64>) -> Result<Value, Error> {
+        let start = Instant::now();
+        for _ in 0..=MAX_NOTIFICATIONS {
+            let remaining = self.deadline.saturating_sub(start.elapsed());
+            let event = self.rx.recv_timeout(remaining).map_err(|e| match e {
+                mpsc::RecvTimeoutError::Timeout => Error::Timeout,
+                _ => Error::Closed,
+            })?;
+            if let Some(response) = response(event, id) {
+                return response;
+            }
+        }
+        Err(Error::Protocol)
+    }
+    fn check_transport(&mut self, result: Result<Value, Error>) -> Result<Value, Error> {
+        if result
             .as_ref()
             .is_err_and(|error| !matches!(error, Error::Remote { .. }))
         {
             self.close();
         }
-        response
+        result
     }
-    fn finish_call(&mut self, response: Result<Value, Error>) -> Result<Value, Error> {
+    fn finish_call(&mut self, result: Result<Value, Error>) -> Result<Value, Error> {
         self.pending_call = None;
-        let response = response.and_then(|result| {
+        let result = result.and_then(|result| {
             if !result.get("content").is_some_and(Value::is_array)
-                || result
-                    .get("isError")
-                    .is_some_and(|value| !value.is_boolean())
+                || result.get("isError").is_some_and(|v| !v.is_boolean())
             {
                 return Err(Error::Protocol);
             }
             Ok(result)
         });
-        self.check_transport(response)
+        self.check_transport(result)
     }
     fn request(&mut self, method: &str, params: Value) -> Result<Value, Error> {
-        let id = self.next_id;
-        self.next_id = self.next_id.checked_add(1).ok_or(Error::Closed)?;
+        let id = self.next_id()?;
         self.exchange(
-            json!({"jsonrpc":"2.0", "id":id, "method":method, "params":params}),
+            json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}),
             Some(id),
         )
     }
@@ -213,46 +294,47 @@ impl Client {
         }
         Err(Error::CatalogLimit)
     }
-    /// Enqueue once without blocking on child I/O. Any error returned here means
-    /// this call was not enqueued. Only use a payload from Relay::begin.
+    /// Only a prepared payload from the local execution owner may reach here.
+    /// An enqueue error means no new work was accepted for this call.
     pub fn start_call(&mut self, call: &Call) -> Result<(), Error> {
-        if self.pending_call.is_some() {
-            return Err(Error::Busy);
-        }
-        let id = self.next_id;
-        self.next_id = self.next_id.checked_add(1).ok_or(Error::Closed)?;
+        self.check_idle()?;
+        let id = self.next_id()?;
         let started = Instant::now();
-        self.enqueue(
-            json!({"jsonrpc":"2.0", "id":id, "method":"tools/call",
-            "params":{"name":call.tool, "arguments":call.arguments}}),
-            Some(id),
-        )?;
-        self.pending_call = Some(started);
+        self.enqueue(json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":call.tool,"arguments":call.arguments}}),Some(id))?;
+        self.pending_call = Some((id, started));
         Ok(())
     }
-    /// None means no completed response yet (or no active call). The local
-    /// execution owner polls this regularly; no implicit retries occur.
     pub fn poll_call(&mut self) -> Option<Result<Value, Error>> {
-        let started = self.pending_call?;
-        let response = match self.rx.try_recv() {
-            Ok(response) => response,
-            Err(mpsc::TryRecvError::Disconnected) => Err(Error::Closed),
-            Err(mpsc::TryRecvError::Empty) if started.elapsed() >= self.deadline => {
-                Err(Error::Timeout)
+        let (id, started) = self.pending_call?;
+        for _ in 0..=MAX_NOTIFICATIONS {
+            match self.rx.try_recv() {
+                Ok(event) => {
+                    if let Some(result) = response(event, Some(id)) {
+                        return Some(self.finish_call(result));
+                    }
+                }
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    return Some(self.finish_call(Err(Error::Closed)));
+                }
+                Err(mpsc::TryRecvError::Empty) => {
+                    if let Some(error) = self.fault() {
+                        return Some(self.finish_call(Err(error)));
+                    }
+                    if started.elapsed() >= self.deadline {
+                        return Some(self.finish_call(Err(Error::Timeout)));
+                    }
+                    return None;
+                }
             }
-            Err(mpsc::TryRecvError::Empty) => return None,
-        };
-        Some(self.finish_call(response))
+        }
+        Some(self.finish_call(Err(Error::Protocol)))
     }
-    /// Blocking convenience for controlled tests. Runtime UI uses start/poll.
+    /// Blocking convenience used by controlled tests, not the interactive UI.
     pub fn call(&mut self, call: &Call) -> Result<Value, Error> {
         self.start_call(call)?;
-        let response = match self.rx.recv_timeout(self.deadline) {
-            Ok(response) => response,
-            Err(mpsc::RecvTimeoutError::Timeout) => Err(Error::Timeout),
-            Err(_) => Err(Error::Closed),
-        };
-        self.finish_call(response)
+        let id = self.pending_call.map(|(id, _)| id).ok_or(Error::Closed)?;
+        let result = self.wait_response(Some(id));
+        self.finish_call(result)
     }
 }
 impl Drop for Client {
@@ -260,51 +342,72 @@ impl Drop for Client {
         self.close();
     }
 }
-fn read_response(output: &mut impl BufRead, id: u64) -> Result<Value, Error> {
-    for _ in 0..=MAX_NOTIFICATIONS {
-        let mut line = Vec::new();
-        let read = (&mut *output)
-            .take((MAX_FRAME + 1) as u64)
-            .read_until(b'\n', &mut line)
-            .map_err(|_| Error::Io)?;
-        if read == 0 {
-            return Err(Error::Closed);
-        }
-        if read > MAX_FRAME {
-            return Err(Error::FrameLimit);
-        }
-        if line.last() != Some(&b'\n') {
-            return Err(Error::Protocol);
-        }
-        let frame: Value = serde_json::from_slice(&line).map_err(|_| Error::Protocol)?;
-        if frame.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
-            return Err(Error::Protocol);
-        }
-        if frame.get("id").is_none()
-            && frame
-                .get("method")
-                .and_then(Value::as_str)
-                .is_some_and(|method| method.starts_with("notifications/"))
-        {
-            continue;
-        }
-        if frame.get("id").and_then(Value::as_u64) != Some(id) || frame.get("method").is_some() {
-            return Err(Error::Protocol);
-        }
-        match (frame.get("result"), frame.get("error")) {
-            (Some(result), None) => return Ok(result.clone()),
-            (None, Some(error)) => {
-                let code = error
-                    .get("code")
-                    .and_then(Value::as_i64)
-                    .ok_or(Error::Protocol)?;
-                if !error.get("message").is_some_and(Value::is_string) {
-                    return Err(Error::Protocol);
-                }
-                return Err(Error::Remote { code });
-            }
-            _ => return Err(Error::Protocol),
-        }
+fn signal_failure(fault: &Fault, events: &SyncSender<Event>, error: Error) {
+    if let Ok(mut first) = fault.lock()
+        && first.is_none()
+    {
+        *first = Some(error.clone());
     }
-    Err(Error::Protocol)
+    let _ = events.try_send(Event::Failed(error));
+}
+fn is_notification(frame: &Value) -> bool {
+    frame.get("id").is_none()
+        && frame
+            .get("method")
+            .and_then(Value::as_str)
+            .is_some_and(|s| s.starts_with("notifications/"))
+        && frame.get("result").is_none()
+        && frame.get("error").is_none()
+}
+fn response(event: Event, id: Option<u64>) -> Option<Result<Value, Error>> {
+    match event {
+        Event::Failed(error) => Some(Err(error)),
+        Event::Written => Some(if id.is_none() {
+            Ok(Value::Null)
+        } else {
+            Err(Error::Protocol)
+        }),
+        Event::Frame(frame) if is_notification(&frame) => None,
+        Event::Frame(frame) => Some((|| {
+            if frame.get("id").and_then(Value::as_u64) != id
+                || id.is_none()
+                || frame.get("method").is_some()
+            {
+                return Err(Error::Protocol);
+            }
+            match (frame.get("result"), frame.get("error")) {
+                (Some(result), None) => Ok(result.clone()),
+                (None, Some(error)) if error.get("message").is_some_and(Value::is_string) => {
+                    Err(Error::Remote {
+                        code: error
+                            .get("code")
+                            .and_then(Value::as_i64)
+                            .ok_or(Error::Protocol)?,
+                    })
+                }
+                _ => Err(Error::Protocol),
+            }
+        })()),
+    }
+}
+fn read_frame(output: &mut impl BufRead) -> Result<Value, Error> {
+    let mut line = Vec::new();
+    let read = output
+        .take((MAX_FRAME + 1) as u64)
+        .read_until(b'\n', &mut line)
+        .map_err(|_| Error::Io)?;
+    if read == 0 {
+        return Err(Error::Closed);
+    }
+    if read > MAX_FRAME {
+        return Err(Error::FrameLimit);
+    }
+    if line.last() != Some(&b'\n') {
+        return Err(Error::Protocol);
+    }
+    let frame: Value = serde_json::from_slice(&line).map_err(|_| Error::Protocol)?;
+    if frame.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+        return Err(Error::Protocol);
+    }
+    Ok(frame)
 }

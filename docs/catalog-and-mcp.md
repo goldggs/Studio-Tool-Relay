@@ -1,96 +1,94 @@
-# Catalog validation and mock MCP
+# Catalog validation and MCP profile
 
-## Entry point
+## Validation entry point
 
-`execution::Session` owns execution and wraps `Relay`, the validating local coordinator. Construct a `Catalog` from actual
-`tools/list` results, then submit through `Relay::submit`. This prepares the exact
-payload before it can appear for approval. Lower-level `Requests` remains a pure
-state-machine primitive, not a public transport entry point.
+`execution::Session` owns the client and wraps Relay, which prepares each immutable
+call before request storage/approval. Lower-level Requests is not an agent API.
+Discovery is authoritative for available tool names/descriptions/schemas, not a
+parallel invented catalog. Unknown tools fail without guessing or substitution.
 
-`Catalog::prepare` rejects unknown tools without name guessing. It checks the
-resolved target, injects `studio_id` only when declared as a root schema property,
-and rejects a conflicting supplied target instead of overwriting it. The retained
-and forwarded arguments are the same prepared payload the user must review.
+A target is explicit. Inject studio_id only when declared as a root schema property;
+reject a conflicting supplied target instead of overwriting it. The prepared
+arguments reviewed by the user are exactly those retained/forwarded. Root-ref-only
+target schemas may require an explicit studio_id argument. Live target enumeration
+and real Studio bootstrap behavior still need the Windows probe.
 
-Schemas come from discovery, not an independently maintained Roblox tool catalog.
-The catalog is immutable for one session. Reconnection/catalog replacement needs a
-new coordinator; pending approvals must not cross that boundary. The eventual
-runtime must enforce this ownership rule when it implements reconnect.
+## Finite offline schema profile
 
-## Supported validation profile
+The maintained jsonschema crate has default features disabled: no HTTP or file
+resolver. Local references are handled by that validator after a finite profile
+check, not by a partial hand-written JSON Schema validator.
 
-The maintained `jsonschema` crate compiles runtime validators with default features
-disabled. No HTTP resolver, file resolver, or bundled TLS client is enabled.
+Supported dialects:
+- Default / explicit https://json-schema.org/draft/2020-12/schema.
+- Explicit https://json-schema.org/draft/2019-09/schema.
+- Explicit http://json-schema.org/draft-07/schema#.
 
-- Default dialect: Draft 2020-12.
-- Explicit dialects: `https://json-schema.org/draft/2020-12/schema` and
-  `http://json-schema.org/draft-07/schema#`.
-- All references (`$ref`, `$dynamicRef`, `$recursiveRef`), custom base IDs (`$id`),
-  and custom vocabularies are conservatively rejected in this increment.
-- This reference check scans the full schema JSON, so a literal property/example
-  using one of those names is rejected too. This is a documented compatibility
-  restriction, not complete general-purpose JSON Schema support.
-- Compilation fails the whole catalog on invalid/unsupported or duplicate tools.
-  No unsupported tool silently becomes executable without validation.
-- `additionalProperties` follows the advertised schema; unknown argument keys are
-  not arbitrarily dropped or rejected when that schema allows them.
-- Format handling follows the dialect/library defaults. Not every annotated format
-  is asserted, and no claim of validating custom format semantics is made.
+Internal acyclic `#/...` JSON Pointer references are supported. Each referred target
+must be a schema; total traversal is bounded, including repeated references.
+Recursive, external, named-anchor/dynamic references, custom base IDs and vocabulary
+extensions are rejected. Traversal checks schema positions, not property names or
+example strings, so a literal property named $ref is not mistaken for a reference.
+Percent-encoded URI fragment aliases are not part of this initial pointer profile.
+Unsupported/invalid/duplicate schemas reject the catalog atomically, never silently
+disable validation for a tool. Schema-defined additionalProperties behavior is
+honored; no arbitrary dropping/coercion of arguments.
 
-Bounds: 256 tools, 32 KiB per schema and prepared argument object, nesting depth 32,
-8 field errors per response, and regex backtracking limit 10,000. Errors contain
-instance and schema JSON Pointer paths instead of validator prose that could echo
-secret values. They do not currently include fuzzy suggestions or complete expected
-value descriptions. Those remain agent-ergonomics follow-up work.
+Budgets:
+- 256 tools, 1 MiB aggregate serialized catalog, 4 KiB description/tool.
+- 32 KiB/schema and prepared argument object.
+- JSON depth 32, 4096 visited JSON nodes, 256 entries/container.
+- At most 512 schema-position visits, reference stack depth 16.
+- Regex backtracking 10,000; compiled regex 256 KiB and lazy DFA cache 1 MiB.
+- At most 8 errors; each instance/schema path at most 512 characters.
+- Expected-value fragments at most 256 encoded bytes, plus received type only.
 
-These limits are not a hard CPU/memory sandbox. In particular validation compilation
-has no hard wall-clock isolation yet. Before public exposure, add ingress byte/depth
-checks, total catalog budgets, and adversarial validation-resource tests.
+Errors do not echo received values. Expected schema fragments are not user input
+values; render all external strings safely. Library/dialect format defaults apply;
+not every annotation/custom format is asserted. These are finite compatibility
+and resource controls, not a formal CPU/heap sandbox or full arbitrary JSON Schema
+support. Independent adversarial review/process isolation remains later hardening.
 
-## Stdio client
+## Stdio client and idle observation
 
-`mcp::Client` launches a trusted local `Command` with piped stdin/stdout. A bounded
-worker channel performs both writes and reads, and the caller waits with a deadline.
-There are no automatic retries or shell commands derived from agent requests.
+`mcp::Client` launches a trusted local Command, never shell text from an agent.
+Reader and writer run separately so stdout is continuously observed, including
+while idle. Writer channel capacity 1; event channel capacity 16; one active call.
+A sticky fault records EOF, catalog change or event overflow even when the channel
+is full. Fault storage is bounded. No retries or automatic reconnect.
 
 Implemented:
-- Initialize, verify exact protocol version `2025-11-25` and tools capability, then
-  send `notifications/initialized`.
-- Discover tools with bounded pagination and repeated-cursor detection.
-- Forward `tools/call` using the prepared name and arguments, through blocking test
-  convenience or nonblocking start/poll operations with only one active call.
-- Bound each newline-delimited frame to 64 KiB and tolerate at most 16 notifications
-  while awaiting one response.
-- Check JSON-RPC version, response ID, and exclusive result/error shape.
-- Preserve tool result JSON, including text, image blocks, and `isError`.
-- Distinguish JSON-RPC error codes from transport/protocol failures.
-- Kill and reap the immediate child on timeout, corrupt response, or drop.
+- Initialize, require protocol 2025-11-25 and tools capability, then initialized notice.
+- Bounded paginated discovery with repeated-cursor detection.
+- 64 KiB newline-delimited frames, JSON-RPC version/ID/result-error checks.
+- Nonblocking tool start/poll, plus blocking convenience for tests.
+- Basic result shape validation: content array, optional boolean isError. Full
+  output-schema/content-block validation and actual image decoding remain later.
+- Preserve result JSON, text/images, isError and distinct protocol error codes.
+- Observe EOF, tools/list_changed and notification floods while idle. Session checks
+  before submission/approval/start and on each poll; retire queued approvals rather
+  than reusing them across a changed catalog. A concurrent change after dispatch
+  cannot guarantee no side effects and is treated conservatively if outcome is lost.
+- Kill/reap immediate child on timeout, corruption, explicit retirement or drop.
 
-Limitations:
-- This is a controlled-child test adapter, not yet the production Windows launcher.
-- No version fallback, server-initiated requests, output-schema validation, image
-  decoding, large-result retrieval, or cooperative MCP cancellation yet. The client
-  checks basic result envelope shape (content array and optional boolean isError),
-  not every content-block schema. Local session cancellation is documented in execution.md.
-- The low-level client returns responses; `execution::Session` now retains outcomes,
-  handles uncertainty, and retires failed sessions automatically. Runtime code should
-  use that owner rather than manually coordinating begin/call/finish.
-- Stderr is discarded in this increment. Bounded, sanitized diagnostics are pending.
-- Windows Job Object descendant ownership is pending. A grandchild retaining pipes
-  can outlive the immediate child and delay the detached I/O worker's termination.
-- Raw result JSON is untrusted data, not display-safe text or instructions.
+Session::poll expires queued requests, records results/uncertainty and retires
+failed sessions automatically. Event-loop polling is required; this is not a hard
+real-time watchdog. The client observes no filesystem/network resources directly.
 
-## Tests
+Not yet production Studio integration: no version fallback, server-initiated
+requests, cooperative MCP cancellation, descendant Job Object, bounded stderr
+capture, large-media retrieval or full output-schema checks. Stderr is currently
+discarded. A grandchild retaining pipe handles can delay detached I/O thread exit;
+Windows descendant ownership is a later-phase gate. Raw content is untrusted data,
+not display-safe text or instructions.
 
-```sh
-cargo test --locked --all-features
-```
+## Tests and live probe
 
-`test-fixtures` enables a synthetic `mock-mcp` binary from
-`tests/support/mock_mcp.rs`. It is not part of the default application build and
-implements no real Roblox tools. The process tests use Cargo's binary path, not a
-shell or Python installation.
+`cargo test --locked --all-features` enables the opt-in mock-mcp binary from
+ tests/support/mock_mcp.rs. It is not in the default app build and implements no
+real Roblox tools. Its image data is synthetic, not proof of rendering. Tests cover
+schema errors, references, discovery/pagination, protocol/tool errors, malformed/
+oversized output, timeouts, disconnects, idle catalog changes and notification floods.
 
-The fixture exercises initialization, discovery, pagination, tool errors, protocol
-errors, malformed/oversized frames, wrong response IDs, slow calls, and disconnects.
-Its image block is synthetic data, not proof of image rendering.
+`cargo run --locked --example probe_studio` is Windows-only and sends discovery,
+not tools/call. See evidence/phase-0-1.md for the unverified real-Studio gate.

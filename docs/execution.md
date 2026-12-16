@@ -62,9 +62,11 @@ enforce a wall-clock kill until it resumes. The future runtime must poll reliabl
 this is not a watchdog or a hard real-time guarantee.
 
 Immediate-child kill/reap is synchronous. Windows Job Object descendant ownership,
-bounded process diagnostics, and automatic observation of idle-child exit still
-need implementation. Idle catalog-change notifications are not continuously
-monitored. Real Studio reconnect/catalog revision handling remains a release gate.
+and bounded process diagnostics still need implementation. Idle child exit,
+catalog-change notices and notification floods are now continuously observed by
+the reader, checked before new dispatch and on each idle poll, and retire the
+session. Reconnect never reuses an old catalog or pending approval. Real Studio
+verification remains a release gate.
 
 Dropping a session closes the child, but dropping also discards all in-memory
 records. Persisted audit logs and crash recovery are separate unfinished work.

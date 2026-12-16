@@ -230,3 +230,49 @@ fn zero_queue_lifetime_fails_closed_before_any_dispatch() {
     assert!(s.start(&id("one")).is_err());
     assert!(s.active().is_none());
 }
+
+#[test]
+fn idle_exit_and_catalog_changes_retire_queued_approvals_without_a_second_call() {
+    for mode in ["idle-exit", "idle-change", "notification-flood"] {
+        let mut s = session(mode, Permission::Allow);
+        assert!(s.submit(id("one"), call()).is_ok());
+        assert!(s.submit(id("queued"), call()).is_ok());
+        assert_eq!(s.start(&id("one")), Ok(true));
+        let until = Instant::now() + Duration::from_secs(4);
+        while !s.is_closed() {
+            assert!(s.poll().is_ok());
+            assert!(Instant::now() < until, "{mode}");
+            thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(
+            s.get(&id("queued")).map(|r| r.state()),
+            Some(&State::Failed),
+            "{mode}"
+        );
+        assert_eq!(s.start(&id("queued")), Err(Error::Closed));
+    }
+}
+#[test]
+fn phase1_acceptance_invalid_denied_altered_and_duplicate_calls_do_not_dispatch() {
+    let mut s = session("", Permission::Ask);
+    let mut invalid = call();
+    invalid.arguments.insert("code".into(), json!(5));
+    assert!(s.submit(id("invalid"), invalid).is_err());
+    assert!(s.get(&id("invalid")).is_none());
+    s.set_permission(id("fixture_edit"), Permission::Deny);
+    assert!(s.submit(id("denied"), call()).is_ok());
+    assert!(s.start(&id("denied")).is_err());
+    s.set_permission(id("fixture_edit"), Permission::Ask);
+    assert!(s.submit(id("one"), call()).is_ok());
+    assert!(s.approve(&id("one")).is_ok());
+    let mut changed = call();
+    changed.arguments.insert("code".into(), json!("changed"));
+    assert!(s.submit(id("one"), changed).is_err());
+    assert_eq!(s.start(&id("one")), Ok(true));
+    wait(&mut s);
+    assert!(
+        matches!(s.get(&id("one")).and_then(|r|r.outcome()),Some(Outcome::ToolResult{result}) if result.pointer("/structuredContent/calls")==Some(&json!(1)))
+    );
+    assert!(s.submit(id("one"), call()).is_ok());
+    assert!(s.start(&id("one")).is_err());
+}

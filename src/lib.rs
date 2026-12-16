@@ -9,3 +9,6 @@ pub mod mcp;
 pub mod relay;
 
 pub mod execution;
+
+pub mod config;
+mod schema;

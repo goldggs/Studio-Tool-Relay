@@ -19,12 +19,13 @@ not open a listener, start Studio, download anything, or create a tunnel.
 - Session-scoped catalog and runtime JSON Schema validation before approval.
 - Bounded stdio MCP client and a synthetic subprocess test fixture.
 - Local nonblocking execution owner with retained results and failure handling.
+- Bounded YAML config, exact-name Balanced defaults and idle catalog/transport monitoring.
 - Queue expiry/cancellation and conservative retirement of uncertain sessions.
 - Automated core/catalog/process/lifecycle tests and CI configuration.
 
 ## Planned
 
-Production Windows Studio integration, ratatui interface, YAML configuration,
+Production Windows Studio integration, ratatui interface, configuration persistence,
 authenticated HTTP access,
 headless cloudflared, verified downloads, and prompted updates.
 
@@ -33,7 +34,7 @@ No conversational UI, shell prompt, or AI assistant inside the application.
 
 ## Development
 
-Rust 1.85.1 is pinned for the current foundation. Windows is the application
+Rust 1.89.0 is pinned for the current foundation. Windows is the application
 target; the pure core can be tested on Linux as well.
 
 ```sh
@@ -41,6 +42,9 @@ cargo fmt --all -- --check
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
 ```
+
+Phase 1 functional criteria are met locally. Phase 0 still has external verification
+and user-layout-review gates; see [the evidence](docs/evidence/phase-0-1.md).
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,
 [the current status](docs/status.md), and [the phase plan](docs/planning/PHASES.md).

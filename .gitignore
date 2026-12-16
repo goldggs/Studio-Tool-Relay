@@ -5,3 +5,5 @@
 /token*
 *.log
 *.exe
+
+/studio-probe.yaml

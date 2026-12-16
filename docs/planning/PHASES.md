@@ -1,6 +1,6 @@
 # Studio Tool Relay: implementation phases
 
-Status: implementation authorized. Repository setup and a small core foundation have begun; phase exits are not yet satisfied. See ../status.md.
+Status: Phase 1 functional exit criteria met locally. Phase 0 design deliverables are prepared, but live Windows Studio evidence, a successful Arena/tunnel probe and user layout agreement remain open. See ../evidence/phase-0-1.md.
 
 ## Working rules
 

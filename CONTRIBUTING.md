@@ -21,7 +21,8 @@ remote connectivity.
 
 Commit Cargo.lock. Review maintenance, licenses, features, transitive cost, and
 security before adding dependencies. The current serde dependency defines typed
-wire envelopes; serde_json handles MCP-compatible JSON values. The jsonschema
+wire envelopes; serde_json handles MCP-compatible JSON values. The serde-saphyr dependency provides bounded YAML parsing/serialization on Rust
+1.89. The jsonschema
 dependency validates tool arguments at runtime; default features are disabled to exclude network/file retrieval. See docs/catalog-and-mcp.md for the
 supported profile and limits.
 

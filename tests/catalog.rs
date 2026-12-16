@@ -140,3 +140,49 @@ fn invalid_calls_never_enter_approval_queue() -> Result<(), Error> {
     assert!(matches!(relay.begin(&id("valid")), Ok(None)));
     Ok(())
 }
+
+#[test]
+fn internal_acyclic_references_work_without_network_or_file_retrieval() -> Result<(), Error> {
+    let c = Catalog::new(vec![tool(
+        json!({"type":"object","$defs":{"positive":{"type":"integer","minimum":1}},"properties":{"count":{"$ref":"#/$defs/positive"}},"required":["count"]}),
+    )])?;
+    assert!(c.prepare(call(json!({"count":1}))).is_ok());
+    assert!(c.prepare(call(json!({"count":0}))).is_err());
+    assert!(c.prepare(call(json!({"count":"wrong"}))).is_err());
+    Ok(())
+}
+#[test]
+fn recursive_and_large_schema_graphs_are_rejected() {
+    for schema in [
+        json!({"$defs":{"loop":{"$ref":"#/$defs/loop"}},"$ref":"#/$defs/loop"}),
+        json!({"$defs":{"a":{"$ref":"#/$defs/b"},"b":{"$ref":"#/$defs/a"}},"$ref":"#/$defs/a"}),
+    ] {
+        assert!(Catalog::new(vec![tool(schema)]).is_err());
+    }
+    assert!(
+        Catalog::new(vec![tool(
+            json!({"allOf":vec![json!({"type":"object"});257]})
+        )])
+        .is_err()
+    );
+}
+#[test]
+fn reserved_words_in_property_names_are_not_mistaken_for_references() -> Result<(), Error> {
+    let c = Catalog::new(vec![tool(
+        json!({"type":"object","properties":{"$ref":{"type":"string"}}}),
+    )])?;
+    assert!(c.prepare(call(json!({"$ref":"a literal string"}))).is_ok());
+    Ok(())
+}
+#[test]
+fn correction_errors_include_expected_shape_but_not_received_secrets() -> Result<(), Error> {
+    let c = Catalog::new(vec![tool(schema())])?;
+    let Err(Error::InvalidArguments(errors)) = c.prepare(call(json!({"count":"private-value"})))
+    else {
+        panic!("must reject");
+    };
+    assert!(errors.iter().any(|e| e.path == "/count"
+        && e.expected == Some(json!("integer"))
+        && e.received_type == "string"));
+    Ok(())
+}
