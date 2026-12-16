@@ -22,14 +22,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             // A completion marker lets the supervisor end an otherwise lingering
             // descendant tree without unwrapping/mutating a native child unsafely.
+            let completion = PathBuf::from(completion);
+            let staging = completion.with_extension("tmp");
             fs::write(
-                completion,
+                &staging,
                 if result.is_ok() {
                     b"ok".as_slice()
                 } else {
                     b"error".as_slice()
                 },
             )?;
+            fs::rename(staging, completion)?;
             return result;
         }
         struct Completion(PathBuf);
