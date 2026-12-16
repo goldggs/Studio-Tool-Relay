@@ -28,3 +28,12 @@ unsafe_code = "forbid"
 [lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+# Verification examples/tests only; not linked into the default relay executable.
+[dev-dependencies]
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+getrandom = "0.4.4"
+sha2 = { version = "0.11.3", default-features = false }
+
+[target.'cfg(windows)'.dev-dependencies]
+process-wrap = { version = "11.1", default-features = false, features = ["std", "job-object", "kill-on-drop"] }

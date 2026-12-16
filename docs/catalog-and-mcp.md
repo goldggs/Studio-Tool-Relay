@@ -97,3 +97,9 @@ oversized output, timeouts, disconnects, idle catalog changes and notification f
 
 `cargo run --locked --example probe_studio` is Windows-only and sends discovery,
 not tools/call. See evidence/phase-0-1.md for the unverified real-Studio gate.
+
+The guided developer harness has an explicit synchronous
+`call_with_response_limit` helper, capped at 8 MiB, for the separately consented
+screenshot check. It restores the ordinary limit and cannot alter an active call.
+This is trusted local test plumbing, not an HTTP caller option or production
+large-media retrieval. See verification.md for its queue/memory bounds.

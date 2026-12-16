@@ -23,10 +23,10 @@ and deduplication; typed errors and uncertain outcomes; nonblocking local execut
 owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
-Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **61 integration tests
-pass**. Implementation commit c321d8c passed both Windows/Linux CI; the evidence ledger
+Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **67 integration tests
+pass locally on Linux** (68 on Windows including its Job Object test). Implementation commit c321d8c passed both Windows/Linux CI; the evidence ledger
 links to that run. Later documentation-only approval updates do not alter the
-implementation tested. The second user-run Windows probe discovered 47 tools. Its schema-profile
+implementation tested. The newer verification harness requires its own CI result. The second user-run Windows probe discovered 47 tools. Its schema-profile
 rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
 After separating schema/argument container budgets, the full returned catalog
 passes offline validation. Live content execution remains unverified.
@@ -46,3 +46,13 @@ Next work is closing the external Phase 0 gates or explicitly agreeing to procee
 with them deferred, then the mock-backed ratatui prototype. Production integration,
 HTTP authentication/rate limits, audit/disk persistence, process descendants, tunnel
 runtime and updates remain later-phase implementation.
+
+## Guided final-gate harness
+
+The [Windows verification package](verification.md) now implements explicit Studio
+read/screenshot consent and a separate synthetic-only tunnel with a pinned,
+verified, explicitly approved cloudflared download. It owns a kill-on-close Windows
+worker job, saves privacy-minimized summaries and supplies an Arena-side checker.
+Three Python helper tests also pass locally. Actual user text/image, tunnel and
+teardown observations still must be returned before the external gates close.
+Production default Client descendant ownership is unchanged by the harness job.

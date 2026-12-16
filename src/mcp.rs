@@ -346,6 +346,19 @@ impl Client {
         }
         Some(self.finish_call(Err(Error::Protocol)))
     }
+    /// Trusted local verification only. Temporarily receive a bounded larger
+    /// result (for example a screenshot). Ordinary execution stays at 64 KiB.
+    /// This is not a caller-supplied HTTP option or large-media runtime support.
+    pub fn call_with_response_limit(&mut self, call: &Call, limit: usize) -> Result<Value, Error> {
+        self.check_idle()?;
+        if !(MAX_FRAME..=8 * 1024 * 1024).contains(&limit) {
+            return Err(Error::FrameLimit);
+        }
+        self.receive_limit.store(limit, Ordering::SeqCst);
+        let result = self.call(call);
+        self.receive_limit.store(MAX_FRAME, Ordering::SeqCst);
+        result
+    }
     /// Blocking convenience used by controlled tests, not the interactive UI.
     pub fn call(&mut self, call: &Call) -> Result<Value, Error> {
         self.start_call(call)?;

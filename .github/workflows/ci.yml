@@ -22,6 +22,8 @@ jobs:
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --locked --all-features
+      - name: Arena-side probe helper tests
+        run: python -m unittest discover -s tools -p 'test_*.py'
       - name: Build Windows discovery test package
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -42,5 +44,42 @@ jobs:
         with:
           name: studio-discovery-probe-windows-x64
           path: probe-package/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Validate Windows PowerShell downloader
+        if: matrix.os == 'windows-latest'
+        shell: powershell
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tokens = $null; $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'tools/windows-verification/download-cloudflared.ps1'), [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+          try {
+            & ./tools/windows-verification/download-cloudflared.ps1
+            if ((Get-FileHash tools/windows-verification/cloudflared-2026.12.0-windows-amd64.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'd0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba') { throw 'Checksum verification failed' }
+          } finally {
+            Remove-Item tools/windows-verification/cloudflared-2026.12.0-windows-amd64.exe -ErrorAction SilentlyContinue
+          }
+      - name: Build guided Windows verification package
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          cargo build --locked --release --example verify_phase0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force verification-package | Out-Null
+          Copy-Item target/release/examples/verify_phase0.exe verification-package/studio-verification.exe
+          Copy-Item tools/windows-verification/run-verification.cmd,tools/windows-verification/download-cloudflared.ps1,tools/windows-verification/README.txt verification-package/
+          "Source commit: $env:GITHUB_SHA" | Set-Content verification-package/BUILD.txt
+          Get-ChildItem verification-package -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content verification-package/SHA256SUMS.txt
+      - name: Upload guided Windows verification package
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: studio-phase0-verification-windows-x64
+          path: verification-package/
           if-no-files-found: error
           retention-days: 30

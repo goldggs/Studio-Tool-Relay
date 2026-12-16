@@ -60,3 +60,20 @@ public verification key and signed version/platform/hash manifest. Verify before
 staged replacement and keep a rollback path. Missing/invalid verification disables
 installation, not a prompt to bypass security. No key is invented or provisioned
 here. Maintainer key provisioning is a Phase 5 prerequisite.
+
+## Developer verification-only dependencies
+
+The guided verification example/tests add dev-dependencies, not default application
+runtime dependencies: getrandom 0.4 (OS CSPRNG, already transitive), base64 0.23
+(strict inline-image decoding, already transitive, std only), sha2 0.11 (download
+integrity/image hashes, defaults disabled), and Windows-only process-wrap 11.1
+(MIT/Apache-2, MSRV 1.88; std/job-object/kill-on-drop only). The latter safely assigns
+a suspended worker to a kill-on-close Windows Job Object before it resumes,
+without adding unsafe code to this repository. No async runtime was selected.
+The wrapper is confined to the harness, not a claim of a production Studio launcher.
+
+The prototype downloader is a bounded bundled PowerShell helper, not a second
+Rust HTTPS stack. It uses explicit consent, publisher/asset/SHA pinning and normal
+TLS, but is not the product updater or an independently signed trust chain.
+Process-only ExecutionPolicy Bypass is disclosed before download; no persistent
+policy changes or admin elevation. CI exercises Windows PowerShell compatibility.

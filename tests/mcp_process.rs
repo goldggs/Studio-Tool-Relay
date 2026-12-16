@@ -150,3 +150,24 @@ fn discovery_still_rejects_frames_above_two_mib() -> Result<(), String> {
     assert!(c.is_closed());
     Ok(())
 }
+
+#[test]
+fn explicit_larger_local_result_budget_is_scoped_and_bounded() -> Result<(), String> {
+    let mut c = client("large-catalog").map_err(|e| format!("{e:?}"))?;
+    assert!(c.call_with_response_limit(&call(), 128 * 1024).is_ok());
+    assert_eq!(
+        c.call_with_response_limit(&call(), 8 * 1024 * 1024 + 1),
+        Err(Error::FrameLimit)
+    );
+    assert!(!c.is_closed());
+    assert_eq!(c.call(&call()), Err(Error::FrameLimit));
+    assert!(c.is_closed());
+    let mut c = client("slow").map_err(|e| format!("{e:?}"))?;
+    assert_eq!(c.start_call(&call()), Ok(()));
+    assert_eq!(
+        c.call_with_response_limit(&call(), 128 * 1024),
+        Err(Error::Busy)
+    );
+    c.disconnect();
+    Ok(())
+}

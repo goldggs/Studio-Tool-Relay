@@ -7,3 +7,11 @@
 *.exe
 
 /studio-probe.yaml
+
+# Local guided verification can contain sensitive results/ephemeral credentials.
+verification-results-*/
+verification-errors.txt
+cloudflared-*-windows-amd64.exe
+cloudflared-*.download
+
+__pycache__/

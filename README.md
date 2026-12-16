@@ -52,3 +52,11 @@ See [AGENTS.md](AGENTS.md) for the agent documentation index,
 ## License
 
 MIT. This project is independent of Roblox and Cloudflare.
+
+## Guided Windows verification
+
+A developer-only package verifies deliberate read-only Studio calls, an optional
+screenshot, and a separate synthetic-only authenticated quick tunnel. It is not
+the public relay app. See [the verification guide](docs/verification.md) for
+consent, privacy, artifact contents and evidence requirements. Cloudflared is a
+separate explicitly approved download; no Rust or Git is required for the package.
