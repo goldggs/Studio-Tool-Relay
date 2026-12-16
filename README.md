@@ -18,7 +18,9 @@ not open a listener, start Studio, download anything, or create a tunnel.
 - Dispatch-time policy checks and terminal uncertain-outcome state.
 - Session-scoped catalog and runtime JSON Schema validation before approval.
 - Bounded stdio MCP client and a synthetic subprocess test fixture.
-- Automated core/catalog/process tests and CI configuration.
+- Local nonblocking execution owner with retained results and failure handling.
+- Queue expiry/cancellation and conservative retirement of uncertain sessions.
+- Automated core/catalog/process/lifecycle tests and CI configuration.
 
 ## Planned
 

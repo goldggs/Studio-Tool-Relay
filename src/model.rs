@@ -66,7 +66,42 @@ pub enum State {
     Ready,
     Executing,
     Completed,
+    Failed,
+    Expired,
+    Cancelled,
     Rejected { note: Option<String> },
     Denied,
     OutcomeUnknown,
+}
+
+/// Transport/lifecycle causes contain no upstream prose or secret argument values.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Failure {
+    Disconnected,
+    Timeout,
+    Protocol,
+    Io,
+    FrameLimit,
+    Cancelled,
+}
+
+/// Typed completion supplied by the local execution owner, never remote input.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Completion {
+    ToolResult(Value),
+    ProtocolError { code: i64 },
+    NotDispatched { reason: Failure },
+    Unknown { reason: Failure },
+}
+
+/// Retained outcome. Completed does not imply successful tool execution.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Outcome {
+    ToolResult { result: Value },
+    ProtocolError { code: i64 },
+    NotDispatched { reason: Failure },
+    Unknown { reason: Failure },
+    ResultUnavailable { is_error: bool },
 }

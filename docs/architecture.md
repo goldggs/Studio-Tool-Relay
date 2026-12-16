@@ -11,6 +11,7 @@
 | `src/relay.rs` | Local coordination; validation before request storage/approval |
 | `src/mcp.rs` | Bounded controlled-child stdio MCP client |
 | `tests/support/mock_mcp.rs` | Opt-in synthetic subprocess, not a real Studio adapter |
+| `src/execution.rs` | Local start/poll owner; result retention, cancellation and session retirement |
 | `src/requests.rs` | Single-owner request lifecycle and duplicate detection |
 | `tests/requests.rs` | Behavioral and adversarial core tests using synthetic tools |
 

@@ -3,8 +3,9 @@
 ## Development status
 
 This is an incomplete foundation. Do not expose it as a public service or use it
-as a security boundary. No network listener, tunnel, token auth, production Studio launcher, or updater is
-implemented yet. A controlled-child MCP adapter exists for subprocess tests. No independent audit has been performed.
+as a security boundary. No network listener, tunnel, token auth, production Studio
+launcher, or updater is implemented yet. A controlled-child MCP adapter exists for
+subprocess tests. No independent audit has been performed.
 
 ## Intended boundaries
 
@@ -22,11 +23,14 @@ be treated as untrusted data, not instructions.
 
 The single-owner request store freezes each submitted payload, checks exact-ID
 conflicts, prevents a second dispatch, retains denied/rejected records, and refuses
-new IDs when full. It is memory-only. Restart loses that history. It stores no
-results and performs no actual execution. The raw store does not validate tool schemas. The Relay/catalog adapter does
+new IDs when full. It is memory-only. Restart loses that history. The execution
+owner now retains bounded results and handles queued cancellation/expiry and
+in-flight uncertainty. Tests execute only a synthetic MCP process, not real Studio.
+The raw store does not validate tool schemas. The Relay/catalog adapter does
 validate inputs before storage; see docs/catalog-and-mcp.md for restrictions.
 Neither layer authenticates callers or prevents a caller from creating a new ID
-for a repeated operation. These limits must not be described as global exactly-once execution.
+for a repeated operation. These limits must not be described as global exactly-once
+execution.
 
 ## Reporting
 
@@ -37,3 +41,14 @@ request a private reporting channel without publishing sensitive details.
 Before a public relay release: review auth, resource limits, schema handling,
 approval races, terminal escape injection, download integrity, process ownership,
 uncertain outcomes, log redaction, and dependency advisories. See the phase plan.
+
+## Cancellation and retention
+
+Cancelling active work retires the transport and records OutcomeUnknown. It is not
+proof that Studio stopped processing or rolled anything back. Queued requests are
+failed without dispatch and existing terminal records cannot be overwritten by a
+late result. The future event loop must poll execution/expiry regularly.
+
+Result budgets are serialized-byte limits, not a heap sandbox. If retention fails,
+a Completed/ResultUnavailable marker preserves deduplication; never repeat a write
+to recover missing output. There is no durable record or cross-restart guarantee.

@@ -6,11 +6,12 @@ infrastructure, not a conversational application.
 1. [Current status and blockers](docs/status.md): implemented versus planned.
 2. [Architecture and extension map](docs/architecture.md): ownership and boundaries.
 3. [Request contract](docs/requests.md): lifecycle, approval, deduplication, limits.
-4. [Catalog and MCP contract](docs/catalog-and-mcp.md): validation profile and process limits.
-5. [Security policy](SECURITY.md): threat boundaries and reporting.
-6. [Contributing](CONTRIBUTING.md): verified local checks and change expectations.
-7. [Phase plan](docs/planning/PHASES.md): intended delivery sequence.
-8. [Historical design notes](docs/planning/DESIGN.md): context, not a runtime contract.
+4. [Execution owner](docs/execution.md): nonblocking calls, result recovery and cancellation.
+5. [Catalog and MCP contract](docs/catalog-and-mcp.md): validation profile and process limits.
+6. [Security policy](SECURITY.md): threat boundaries and reporting.
+7. [Contributing](CONTRIBUTING.md): verified local checks and change expectations.
+8. [Phase plan](docs/planning/PHASES.md): intended delivery sequence.
+9. [Historical design notes](docs/planning/DESIGN.md): context, not a runtime contract.
 
 ## Non-negotiable rules
 

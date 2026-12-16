@@ -4,7 +4,7 @@ use std::{process::Command, time::Duration};
 use studio_tool_relay::{
     catalog::Catalog,
     mcp::{Client, Error},
-    model::{Call, Id, State},
+    model::{Call, Completion, Id, State},
     policy::Policy,
     relay::Relay,
 };
@@ -44,7 +44,7 @@ fn initialize_discover_validate_approve_and_forward() -> Result<(), Box<dyn std:
         Some(&json!("studio-1"))
     );
     assert_eq!(result.pointer("/content/1/type"), Some(&json!("image")));
-    assert!(relay.finish(&id, true).is_ok());
+    assert!(relay.finish(&id, Completion::ToolResult(result)).is_ok());
     assert!(matches!(relay.submit(id, call()), Ok(record) if record.state() == &State::Completed));
     Ok(())
 }
@@ -98,4 +98,33 @@ fn pagination_is_bounded_and_detects_repeated_cursor() {
 #[test]
 fn incompatible_protocol_is_rejected_at_startup() {
     assert!(matches!(client("wrong-version"), Err(Error::Protocol)));
+}
+
+#[test]
+fn nonblocking_client_rejects_concurrent_calls() {
+    let mut c = match client("slow") {
+        Ok(c) => c,
+        Err(e) => panic!("startup: {e:?}"),
+    };
+    assert_eq!(c.start_call(&call()), Ok(()));
+    assert_eq!(c.start_call(&call()), Err(Error::Busy));
+    assert!(matches!(c.discover(), Err(Error::Busy)));
+    assert!(c.poll_call().is_none());
+    c.disconnect();
+    assert!(c.is_closed());
+    assert!(c.poll_call().is_none());
+}
+#[test]
+fn oversized_outbound_call_is_not_enqueued_and_does_not_break_framing() {
+    let mut c = match client("") {
+        Ok(c) => c,
+        Err(e) => panic!("startup: {e:?}"),
+    };
+    let mut request = call();
+    request
+        .arguments
+        .insert("code".into(), json!("x".repeat(65536)));
+    assert_eq!(c.start_call(&request), Err(Error::FrameLimit));
+    assert!(!c.is_closed());
+    assert!(c.discover().is_ok());
 }

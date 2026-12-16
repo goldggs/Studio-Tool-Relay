@@ -2,7 +2,7 @@
 
 ## Entry point
 
-`Relay` is the validating local coordinator. Construct a `Catalog` from actual
+`execution::Session` owns execution and wraps `Relay`, the validating local coordinator. Construct a `Catalog` from actual
 `tools/list` results, then submit through `Relay::submit`. This prepares the exact
 payload before it can appear for approval. Lower-level `Requests` remains a pure
 state-machine primitive, not a public transport entry point.
@@ -57,7 +57,8 @@ Implemented:
 - Initialize, verify exact protocol version `2025-11-25` and tools capability, then
   send `notifications/initialized`.
 - Discover tools with bounded pagination and repeated-cursor detection.
-- Forward `tools/call` using the prepared name and arguments.
+- Forward `tools/call` using the prepared name and arguments, through blocking test
+  convenience or nonblocking start/poll operations with only one active call.
 - Bound each newline-delimited frame to 64 KiB and tolerate at most 16 notifications
   while awaiting one response.
 - Check JSON-RPC version, response ID, and exclusive result/error shape.
@@ -68,10 +69,12 @@ Implemented:
 Limitations:
 - This is a controlled-child test adapter, not yet the production Windows launcher.
 - No version fallback, server-initiated requests, output-schema validation, image
-  decoding, large-result retrieval, or request cancellation yet.
-- The adapter does not itself store results or update a Relay record. The local
-  execution owner must finish known outcomes and mark transport uncertainty; this
-  owner and full disconnect lifecycle still need implementation.
+  decoding, large-result retrieval, or cooperative MCP cancellation yet. The client
+  checks basic result envelope shape (content array and optional boolean isError),
+  not every content-block schema. Local session cancellation is documented in execution.md.
+- The low-level client returns responses; `execution::Session` now retains outcomes,
+  handles uncertainty, and retires failed sessions automatically. Runtime code should
+  use that owner rather than manually coordinating begin/call/finish.
 - Stderr is discarded in this increment. Bounded, sanitized diagnostics are pending.
 - Windows Job Object descendant ownership is pending. A grandchild retaining pipes
   can outlive the immediate child and delay the detached I/O worker's termination.

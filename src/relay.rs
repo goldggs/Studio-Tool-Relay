@@ -1,10 +1,11 @@
 //! Validating local coordinator. Not an HTTP API or authentication boundary.
 use crate::{
     catalog::{self, Catalog},
-    model::{Call, Id, Permission},
+    model::{Call, Completion, Failure, Id, Permission},
     policy::Policy,
-    requests::{self, Record, Requests},
+    requests::{self, Limits, Record, Requests},
 };
+use std::time::Instant;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
@@ -27,6 +28,13 @@ impl Relay {
             requests: Requests::new(capacity),
         }
     }
+    pub fn with_limits(catalog: Catalog, policy: Policy, limits: Limits) -> Self {
+        Self {
+            catalog,
+            policy,
+            requests: Requests::with_limits(limits),
+        }
+    }
     pub fn catalog(&self) -> &Catalog {
         &self.catalog
     }
@@ -39,24 +47,40 @@ impl Relay {
     pub fn submit(&mut self, id: Id, call: Call) -> Result<&Record, Error> {
         let prepared = self.catalog.prepare(call).map_err(Error::Catalog)?;
         self.requests
-            .submit(id, prepared, &self.policy)
+            .submit(id, prepared, &self.policy, Instant::now())
             .map_err(Error::Request)
     }
     /// Local operator action only. Never expose as a remote agent command.
     pub fn approve(&mut self, id: &Id) -> Result<(), Error> {
-        self.requests.approve(id).map_err(Error::Request)
+        self.requests
+            .approve(id, Instant::now())
+            .map_err(Error::Request)
     }
     pub fn reject(&mut self, id: &Id, note: Option<String>) -> Result<(), Error> {
-        self.requests.reject(id, note).map_err(Error::Request)
+        self.requests
+            .reject(id, note, Instant::now())
+            .map_err(Error::Request)
     }
     pub fn begin(&mut self, id: &Id) -> Result<Option<Call>, Error> {
         self.requests
-            .begin(id, &self.policy)
+            .begin(id, &self.policy, Instant::now())
             .map_err(Error::Request)
     }
-    pub fn finish(&mut self, id: &Id, outcome_known: bool) -> Result<(), Error> {
+    pub fn cancel(&mut self, id: &Id) -> Result<(), Error> {
         self.requests
-            .finish(id, outcome_known)
+            .cancel(id, Instant::now())
             .map_err(Error::Request)
+    }
+    pub fn expire(&mut self) {
+        self.requests.expire(Instant::now());
+    }
+    pub fn disconnect(&mut self, reason: Failure) {
+        self.requests.disconnect(reason, Instant::now());
+    }
+    pub fn retained_result_bytes(&self) -> usize {
+        self.requests.retained_result_bytes()
+    }
+    pub fn finish(&mut self, id: &Id, completion: Completion) -> Result<(), Error> {
+        self.requests.finish(id, completion).map_err(Error::Request)
     }
 }

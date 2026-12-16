@@ -50,6 +50,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => {}
             }
         }
+        if method == "tools/call" && mode == "invalid-result" {
+            writeln!(
+                output,
+                "{}",
+                json!({"jsonrpc":"2.0", "id":id, "result":{"content":"not-an-array"}})
+            )?;
+            output.flush()?;
+            continue;
+        }
         let result = match method {
             "initialize" => {
                 json!({"protocolVersion":if mode == "wrong-version" {"invalid"} else {"2025-11-25"}, "capabilities":{"tools":{}}, "serverInfo":{"name":"fixture", "version":"0"}})
