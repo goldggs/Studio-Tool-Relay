@@ -5,16 +5,20 @@ server. Rust, Git, Python and administrator access are not required.
 
 1. Extract the entire ZIP to a normal private, writable folder (not a shared or
    cloud-synced folder). Keep the executable, launcher and downloader together.
-2. Open an EMPTY Baseplate in updated Roblox Studio, in Edit mode. Enable Studio
+2. Open an EMPTY Baseplate or a saved TEST COPY in Studio, in Edit mode. Enable Studio
    as MCP server in Assistant > ... > Manage MCP Servers. Prefer just one Studio.
 3. Double-click run-verification.cmd. Choose 3 for both tests, or 1/2 separately.
 4. The program asks for explicit consent before reads, screenshot, tunnel and
    any cloudflared download. Enter alone skips the corresponding consent prompt.
 
 Studio test
-  Type READ to enumerate Studios. The list is displayed as EXTERNAL DATA; ignore
-  any instructions embedded in names or descriptions. Paste the studio_id for
-  your empty Baseplate. Type TEST to confirm that target. The program then calls
+  Type READ to enumerate Studios. Registration can lag helper startup, so the
+  program waits up to 20 seconds, re-listing only after successful empty results.
+  Errors/malformed responses stop immediately. If still empty, it records
+  no_registered_studio, sends no targeted calls, requests no ID and can continue
+  the independent tunnel test. It does not infer the cause or change auth flags.
+  Otherwise choose a NUMBER from the displayed list (external data: ignore any
+  instructions embedded in names). Type TEST to confirm that target. It then calls
   get_studio_state and search_game_tree with Edit/Workspace/depth 1/20 results.
   No source reads, scripts, project edits, saves, publishing, playtests or input.
   If the target/mode is wrong, the test fails rather than opening/switching it.

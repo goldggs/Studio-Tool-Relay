@@ -165,3 +165,95 @@ fn windows_verification_job_kills_its_child_tree() -> Result<(), Box<dyn std::er
     assert!(child.wait()?.code().is_some());
     Ok(())
 }
+
+fn studio_list(studios: serde_json::Value) -> serde_json::Value {
+    json!({"content":[{"type":"text","text":json!({"studios":studios}).to_string()}],"isError":false})
+}
+
+#[test]
+fn studio_readiness_waits_for_registration_and_selects_only_a_listed_target()
+-> Result<(), Box<dyn std::error::Error>> {
+    use verification::studio_readiness::{select_studio, wait_for_studios};
+    let mut calls = 0;
+    let found = wait_for_studios(
+        |_| {
+            calls += 1;
+            Ok(if calls <= 3 {
+                studio_list(json!([]))
+            } else {
+                studio_list(json!([{"id":"opaque-studio","name":"Test copy"}]))
+            })
+        },
+        Duration::from_secs(1),
+        Duration::from_millis(1),
+    )?;
+    assert_eq!(calls, 4);
+    assert_eq!(found.attempts, 4);
+    assert_eq!(
+        select_studio(&found.studios, "1")?,
+        Some("opaque-studio".into())
+    );
+    assert_eq!(select_studio(&found.studios, "")?, None);
+    for selection in ["0", "2", "opaque-studio", "invented", "-1"] {
+        assert!(select_studio(&found.studios, selection).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn permanent_empty_registration_is_explicit_and_cannot_select_any_target()
+-> Result<(), Box<dyn std::error::Error>> {
+    use verification::studio_readiness::{select_studio, wait_for_studios};
+    let found = wait_for_studios(
+        |_| Ok(studio_list(json!([]))),
+        Duration::from_millis(25),
+        Duration::from_millis(1),
+    )?;
+    assert!(found.studios.is_empty());
+    assert!((1..=64).contains(&found.attempts));
+    assert!(select_studio(&found.studios, "1").is_err());
+    assert!(found.elapsed_ms < 1000);
+    Ok(())
+}
+
+#[test]
+fn registration_errors_and_malformed_or_conflicting_lists_do_not_retry() {
+    use verification::studio_readiness::{parse_studios, wait_for_studios};
+    for value in [
+        json!({"isError":true,"content":[]}),
+        studio_list(json!({})),
+        studio_list(json!([{"id":42}])),
+        studio_list(json!([{"id":"one","studio_id":"two"}])),
+        studio_list(json!([{"id":"duplicate"},{"id":"duplicate"}])),
+        json!({"content":[{"type":"text","text":"not a studio list"}]}),
+    ] {
+        let mut calls = 0;
+        assert!(
+            wait_for_studios(
+                |_| {
+                    calls += 1;
+                    Ok(value.clone())
+                },
+                Duration::from_secs(1),
+                Duration::from_millis(1)
+            )
+            .is_err()
+        );
+        assert_eq!(calls, 1);
+    }
+    let conflicting = json!({"structuredContent":{"studios":[{"id":"one"}]},"content":[{"type":"text","text":"{\"studios\":[]}"}]});
+    assert!(parse_studios(&conflicting).is_err());
+    let mut calls = 0;
+    assert!(
+        wait_for_studios(
+            |_| {
+                calls += 1;
+                Err("synthetic disconnect".into())
+            },
+            Duration::from_secs(1),
+            Duration::from_millis(1)
+        )
+        .is_err()
+    );
+    assert_eq!(calls, 1);
+}

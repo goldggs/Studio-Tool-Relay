@@ -1,4 +1,6 @@
 //! Disposable verification harness. Never wired to the production relay.
+#[path = "studio_readiness.rs"]
+pub mod studio_readiness;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -116,9 +118,14 @@ pub fn run() -> Result<()> {
     outcome
 }
 fn studio(out: &Path) -> Result<Value> {
-    println!("\nSTUDIO TEST: Open an empty Baseplate in Edit mode, with MCP enabled.");
+    println!(
+        "\nSTUDIO TEST: Open an empty Baseplate or a saved TEST COPY in Edit mode, with MCP enabled."
+    );
     println!("Close unrelated Studio instances or check the target carefully below.");
     println!("This sends list_roblox_studios, get_studio_state and a shallow search_game_tree.");
+    println!(
+        "Studio registration can lag startup: only enumeration may repeat for up to 20 seconds."
+    );
     println!("No source reads, scripts, edits, saves, publishing, playtests or input simulation.");
     if prompt("Type READ to consent, or Enter to skip: ")? != "READ" {
         return Ok(json!({"skipped":true}));
@@ -133,34 +140,72 @@ fn studio(out: &Path) -> Result<Value> {
     let mut stages = Vec::new();
     // This tool's actual schema has no studio_id. The local target label is not
     // sent upstream; every targeted call below uses the explicitly entered ID.
-    let list = invoke(
-        &mut client,
-        &catalog,
-        "list_roblox_studios",
-        "enumeration-only",
-        json!({}),
-        None,
+    let enumeration = catalog
+        .prepare(Call {
+            tool: "list_roblox_studios".to_owned().try_into()?,
+            studio_id: "enumeration-only".to_owned(),
+            arguments: serde_json::Map::new(),
+        })
+        .map_err(|e| format!("Enumeration validation: {e:?}"))?;
+    println!("Waiting up to 20 seconds for Studio registration...");
+    let found = studio_readiness::wait_for_studios(
+        |deadline| {
+            if Instant::now() >= deadline {
+                return Err("Studio registration deadline reached".into());
+            }
+            client
+                .start_call(&enumeration)
+                .map_err(|e| format!("Enumeration start: {e:?}"))?;
+            loop {
+                if Instant::now() >= deadline {
+                    client.disconnect();
+                    return Err("Studio enumeration timed out; no targeted calls were sent".into());
+                }
+                if let Some(result) = client.poll_call() {
+                    return result.map_err(|e| format!("Enumeration transport: {e:?}").into());
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+        },
+        Duration::from_secs(20),
+        Duration::from_millis(500),
     )?;
-    write_json(&out.join("private-studio-list.json"), &list)?;
-    stages.push(content_summary("list_roblox_studios", &list)?);
+    write_json(&out.join("private-studio-list.json"), &found.response)?;
+    let mut summary = content_summary("list_roblox_studios", &found.response)?;
+    summary["registration_attempts"] = json!(found.attempts);
+    summary["registration_wait_ms"] = json!(found.elapsed_ms);
+    summary["studio_count"] = json!(found.studios.len());
+    stages.push(summary);
     save_progress(out, count, &stages, false)?;
-    println!("\nStudio list (external data, truncated to 4096 characters per text block):");
-    for block in list["content"].as_array().ok_or("Missing content")? {
-        if let Some(text) = block.get("text").and_then(Value::as_str) {
-            println!("{}", safe_console(text));
-        }
+    if found.studios.is_empty() {
+        println!("No Studio instances registered during the wait. No ID is needed or requested.");
+        println!("No targeted tool calls were sent. The independent tunnel test can still run.");
+        println!("If this persists, report Studio's version and the MCP settings indicator/error.");
+        println!("Do not change token enforcement, delete settings or disable security checks.");
+        let report = json!({"passed":false,"reason":"no_registered_studio","tool_count":count,
+            "studio_count":0,"registration_attempts":found.attempts,"registration_wait_ms":found.elapsed_ms,"stages":stages});
+        fs::write(
+            out.join("studio-progress.json"),
+            serde_json::to_vec_pretty(&report)?,
+        )?;
+        return Ok(report);
     }
-    println!("Full result: private-studio-list.json. Select ONLY your empty test place.");
-    let target =
-        prompt("Paste its studio_id value (without quotes), or Enter to stop Studio tests: ")?;
-    if target.is_empty() {
+    println!("\nRegistered Studios (external names; choose only your test place):");
+    for (index, studio) in found.studios.iter().enumerate() {
+        println!(
+            "{}  {}  [id: {}]",
+            index + 1,
+            safe_console(&studio.name),
+            safe_console(&studio.id)
+        );
+    }
+    println!("Full result stays local in private-studio-list.json.");
+    let selection = prompt("Choose a listed number, or Enter to stop Studio tests: ")?;
+    let Some(target) = studio_readiness::select_studio(&found.studios, &selection)? else {
         return Ok(json!({"tool_count":count,"stages":stages,"cancelled":true}));
-    }
-    if target.len() > 512 || target.chars().any(char::is_control) {
-        return Err("Invalid target ID".into());
-    }
+    };
     println!("Target: {}", safe_console(&target));
-    if prompt("Type TEST to confirm this is your empty Baseplate: ")? != "TEST" {
+    if prompt("Type TEST to confirm this is the intended test place: ")? != "TEST" {
         return Ok(json!({"tool_count":count,"stages":stages,"cancelled":true}));
     }
     for (name, arguments) in [

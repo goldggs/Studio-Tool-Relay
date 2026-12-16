@@ -24,13 +24,21 @@ on the user's machine. Console output is factual labels and consent, not chat.
 
 The harness uses a fixed, locally compiled test plan, not agent-selected commands:
 
-1. READ consents to list_roblox_studios. It has no studio_id in the actual schema;
+1. READ consents to list_roblox_studios, with bounded readiness checks for up to
+   20 seconds at 500ms intervals (hard cap 64 requests). Only a successful,
+   well-formed empty studios array triggers another query. Each in-flight call
+   shares the overall readiness deadline; timeout disconnects the client. There
+   are no write/targeted-call retries. The tool has no studio_id in its schema;
    the internal enumeration target label is never sent upstream.
-2. The user pastes a target ID from that result and types TEST to confirm an empty
-   Baseplate. Then get_studio_state and search_game_tree run against that ID.
-3. Hierarchy arguments are datamodel_type=Edit, path=Workspace, max_depth=1,
+2. If it remains empty, the report records no_registered_studio, wait duration and
+   attempt count. No target prompt or targeted calls follow; menu 3 can continue
+   the separate tunnel test. No auto-restart, auth bypass or unknown ID guessing.
+3. Otherwise the user chooses a numbered discovered entry, then types TEST to
+   confirm an empty Baseplate or saved test copy. The exact discovered ID is used
+   for get_studio_state and search_game_tree. Free-form IDs are not accepted.
+4. Hierarchy arguments are datamodel_type=Edit, path=Workspace, max_depth=1,
    head_limit=20. No automatic target correction, mode switch or place opening.
-4. CAPTURE separately consents to screen_capture with capture_id set to
+5. CAPTURE separately consents to screen_capture with capture_id set to
    StudioToolRelayVerification. No camera position/look-at parameters are supplied.
    Enter skips it. No video call is made.
 
@@ -149,3 +157,23 @@ and runs the downloader under Windows PowerShell, verifying the pinned download.
 Live text/image and external HTTPS gates stay open until actual results return.
 This harness is not their evidence in advance. Record skipped/failed tests as such;
 do not silently promote a developer executable to the product or skip Phase 2.
+
+
+### Registration readiness research
+
+A successful initialize/tools-list handshake does not prove an editor has joined.
+The user's first content probe returned a successful text result with studios=[],
+including after switching to a saved place. The old harness immediately listed once
+and incorrectly requested an ID anyway. Both are harness defects now covered by
+registration/selection tests. A startup race is plausible, not established on this
+PC merely by observing an empty list.
+
+A community integration reported a measured few-second Windows registration delay
+and addressed it with bounded polling:
+https://github.com/ramenvr/autopilot/pull/44 . Roblox's forum separately contains
+reports of stale/missing instance registration and Studio/helper auth failures:
+https://devforum.roblox.com/t/4729586 and https://devforum.roblox.com/t/4960526 .
+These are reports, not proof of the user's cause. No proposed authentication-
+disabling flag workaround is applied. If a bounded wait still finds nothing, ask
+for Studio version and its MCP panel indicator/error; do not request auth.token
+contents, delete settings/version folders, stop unrelated clients, or weaken auth.
