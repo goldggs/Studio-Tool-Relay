@@ -5,6 +5,11 @@
 Phases 0 and 1 are complete. The user approved the main/review layout, initial
 bindings and the thin / action picker. Phase 2 is not started. The original
 notebook below is preserved for rationale, not as current implementation status.
+
+Release decision: complete the roadmap and test/harden/tune the app before its
+stable standalone .exe release. No intermediate public alpha/prerelease is assumed.
+Do not add automatic app-release workflows until the final readiness/release
+explicit decision; developer-only verification artifacts remain distinct.
 In particular, its historical claims of "discussion only", "read this first" or
 "source of truth" do not supersede this current index or the linked contracts.
 

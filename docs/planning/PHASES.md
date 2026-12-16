@@ -90,6 +90,17 @@ Deliverables:
 
 Exit: critical/high findings resolved or release blocked; remaining risks documented; docs and commands match the release; clean Windows and Arena end-to-end checks pass. Describe testing performed without claiming an independent audit or absolute security.
 
+## Release gate
+
+The user explicitly chose to complete the roadmap and test/harden/tune the app
+before the stable standalone .exe release. Intermediate milestones below are
+internal development milestones, not a public alpha/prerelease schedule. Earlier
+suggestions of publishing releases at Phases 2-4 are superseded. Developer test
+executables/artifacts are not product releases. Do not implement automated app
+release packaging/publishing workflows yet; introduce them after readiness review
+and an explicit release decision. Normal CI/test artifacts remain permitted, and
+docs-only pushes/PRs skip full CI using the existing filters.
+
 ## Milestones
 
 - End of Phase 2: interactive local prototype using a mock Studio.

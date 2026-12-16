@@ -10,11 +10,15 @@ state or a user decision changes, especially before pausing a substantial task.
 - Project: Studio Tool Relay, https://github.com/goldggs/Studio-Tool-Relay .
 - User authorized completion of Phases 0 and 1. Both are now complete under their
   documented exit criteria. Phase 2 has NOT started or received a new go-ahead.
-- Latest request: keep design/phase tracking reliable across context cutoffs.
-- User asked when releases would be reasonable, not to publish one now. Proposed
-  milestones: mock-only preview after Phase 2, local Studio prerelease after 3,
-  remote controlled alpha after 4, v0.1.0 after distribution/security Phases 5-6.
-  This was advice, not a release authorization or a calendar commitment.
+- Latest question asks what Phase 2 covers; it is discussion, not authorization
+  to implement it yet. Keep design/phase tracking reliable across context cutoffs.
+- User explicitly decided to finish the roadmap, test, harden and tune the app
+  before a stable standalone .exe release. No public alpha/prerelease is assumed;
+  earlier intermediate-release suggestions are superseded. Development-only
+  executables may be used for deliberate tests, not presented as product releases.
+- Do not add automated application packaging/publishing release workflows yet.
+  Add them after readiness review and an explicit release decision. Existing CI
+  verification/test-artifact workflows remain, with docs-only pushes skipped.
 
 ## Read before resuming work
 
