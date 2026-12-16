@@ -1,4 +1,41 @@
-> Historical design notebook. Contains superseded proposals and unverified assumptions. See ../../AGENTS.md and ../status.md for current contracts and implementation status.
+# Studio Tool Relay: design record
+
+## Current authority and context recovery
+
+Phases 0 and 1 are complete. The user approved the main/review layout, initial
+bindings and the thin / action picker. Phase 2 is not started. The original
+notebook below is preserved for rationale, not as current implementation status.
+In particular, its historical claims of "discussion only", "read this first" or
+"source of truth" do not supersede this current index or the linked contracts.
+
+After a context cutoff, read [the handoff checkpoint](../handoff.md),
+[status](../status.md), [the current phases](PHASES.md) and this design index before
+implementation. Then read the relevant specifications. Update the checkpoint and
+current specifications when decisions or working state change; do not maintain
+an independent conflicting plan in the old workspace folder.
+
+Current, versioned design decisions live in:
+
+- [Architecture](../architecture.md): ownership/module boundaries.
+- [Requests](../requests.md) and [execution](../execution.md): lifecycle, exact
+  approval, uncertainty, retention and deduplication semantics.
+- [Catalog/MCP](../catalog-and-mcp.md): live discovery, validation and bounded profile.
+- [Configuration](../configuration.md) and [permissions](../permissions.md): YAML,
+  Balanced exact-name defaults, unknown Ask, no approval-flow session grants.
+- [Approved UI baseline](../ui-spec.md): Helix/gitui direction, exact focused review,
+  separate settings and deterministic / picker; no chat interface.
+- [HTTP contract](../api.md): planned authenticated routes and errors, not a server.
+- [Dependencies/trust](../dependencies.md) and [security](../../SECURITY.md): artifact
+  trust, bounded resources and documented residual risks.
+- [Phase 0/1 evidence](../evidence/phase-0-1.md): verified results versus future work.
+
+The workspace roblox-mcp-bridge/DESIGN.md and PHASES.md are recovery pointers to
+this versioned documentation. The original detailed notebook is retained below;
+its superseded ideas are not silently treated as fresh user approvals.
+
+---
+
+## Historical notebook (preserved)
 
 # Roblox Studio MCP Bridge — Design Notes
 

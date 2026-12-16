@@ -3,17 +3,29 @@
 Read this index before changing Studio Tool Relay. This is conventional developer
 infrastructure, not a conversational application.
 
-1. [Status](docs/status.md) and [phase evidence](docs/evidence/phase-0-1.md): implementations versus remaining gates.
-2. [Guided Phase 0 verification](docs/verification.md): consent, package, synthetic tunnel and evidence collection.
-3. [Architecture](docs/architecture.md): module map and extension boundaries.
-4. [Requests](docs/requests.md) and [execution](docs/execution.md): lifecycle, retention, cancellation.
-5. [Catalog/MCP](docs/catalog-and-mcp.md): discovery, offline validation profile, framing.
-6. [Configuration](docs/configuration.md) and [permissions](docs/permissions.md): validated YAML and exact defaults.
-7. [HTTP contract](docs/api.md): future routes, authentication and recovery semantics.
-8. [UI baseline](docs/ui-spec.md): user-approved layout/keys/palette, not an implemented TUI.
-9. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
-10. [Contributing](CONTRIBUTING.md): checks and change expectations.
-11. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.
+## Required context recovery
+
+After a fresh or compacted context, read docs/handoff.md, docs/status.md,
+docs/planning/PHASES.md and the current-authority section of docs/planning/DESIGN.md
+before implementation, then the task-relevant contracts. Do not rely on chat
+memory, the old workspace folder, or historical notebook status claims alone.
+Maintain the handoff/status/phase tracking when decisions, verification or working
+state change. Record unfinished work honestly and do not infer authorization for
+the next phase. Docs-only pushes/PRs should skip full CI using the existing filters.
+
+
+1. [Continuation checkpoint](docs/handoff.md): current state, decisions, cleanup and authorization.
+2. [Status](docs/status.md) and [phase evidence](docs/evidence/phase-0-1.md): implementations versus remaining gates.
+3. [Guided Phase 0 verification](docs/verification.md): consent, package, synthetic tunnel and evidence collection.
+4. [Architecture](docs/architecture.md): module map and extension boundaries.
+5. [Requests](docs/requests.md) and [execution](docs/execution.md): lifecycle, retention, cancellation.
+6. [Catalog/MCP](docs/catalog-and-mcp.md): discovery, offline validation profile, framing.
+7. [Configuration](docs/configuration.md) and [permissions](docs/permissions.md): validated YAML and exact defaults.
+8. [HTTP contract](docs/api.md): future routes, authentication and recovery semantics.
+9. [UI baseline](docs/ui-spec.md): user-approved layout/keys/palette, not an implemented TUI.
+10. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
+11. [Contributing](CONTRIBUTING.md): checks and change expectations.
+12. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.
 
 ## Non-negotiable rules
 
