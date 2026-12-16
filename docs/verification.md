@@ -2,7 +2,8 @@
 
 This is a disposable native Windows developer harness, not the relay app. No TUI,
 public Studio endpoint, updater, production downloader, or production launcher is
-claimed by shipping it. Phase 2 has not started. Raw user reports stay local.
+claimed by shipping it. The separate Phase 2 mock TUI now exists; it is not part of this harness.
+Raw user reports must not be committed.
 
 ## Build and run
 

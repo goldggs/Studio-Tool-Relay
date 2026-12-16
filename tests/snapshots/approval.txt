@@ -1,0 +1,30 @@
+Studio Tool Relay | MOCK ready
+No Studio | No relay | n Mock
++ Requests [1] ---------------++ mock-001 | PgUp/PgDn ---------------------------------------------+
+|> mock-001 multi_edit     Ask||ID: mock-001                                                       |
+|                             ||State: Ask                                                         |
+|                             ||Queue time remaining: XXs                                          |
+|                             ||Active policy: Ask                                                 |
+|                             ||                                                                   |
+|                             ||Exact immutable prepared call (JSON, escaped controls):            |
+|                             ||{                                                                  |
+|                             ||  "tool": "multi_edit",                                            |
+|                             ||  "studio_id": "mock-studio-1",                                    |
+|                             ||  "arguments": {                                                   |
+|                             ||    "code": "print('Synthetic Phase 2 request; no Studio effects')"|
+|                             ||,                                                                  |
+|                             ||    "studio_id": "mock-studio-1"                                   |
+|                             ||  }                                                                |
+|                             ||}                                                                  |
+|                             ||                                                                   |
++-----------------------------++-------------------------------------------------------------------+
++ Activity / newest first -------------------------------------------------------------------------+
+|   0s  Validated configuration loaded                                                             |
+|                                                                                                  |
+|                                                                                                  |
++--------------------------------------------------------------------------------------------------+
+Mock ready. n opens synthetic scenarios. No Studio or tunnel is running.
+
+
+a Approve once  r Reject  R Note  c Cancel
+Tab Focus  PgUp/PgDn Scroll  ? Help  q Quit

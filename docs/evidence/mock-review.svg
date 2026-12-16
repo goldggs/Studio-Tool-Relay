@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="645" viewBox="0 0 850 645">
+<rect width="850" height="645" fill="#f7f8fa"/>
+<text x="24" y="27" font-family="monospace" font-size="14" fill="#16212d">Studio Tool Relay / Phase 2 mock review</text>
+<text x="24" y="49" font-family="monospace" font-size="11" fill="#4b5968">Portable test buffer, ASCII / no color. Not a Windows console capture.</text>
+<rect x="16" y="64" width="818" height="551" rx="4" fill="#ffffff" stroke="#c9d1d9"/>
+<text x="24" y="85.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">Studio Tool Relay | MOCK ready</text>
+<text x="24" y="102.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">No Studio | No relay | n Mock</text>
+<text x="24" y="120.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">+ Requests [1] ---------------++ mock-001 | PgUp/PgDn ---------------------------------------------+</text>
+<text x="24" y="137.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|&gt; mock-001 multi_edit     Ask||ID: mock-001                                                       |</text>
+<text x="24" y="155.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||State: Ask                                                         |</text>
+<text x="24" y="172.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||Queue time remaining: XXs                                          |</text>
+<text x="24" y="190.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||Active policy: Ask                                                 |</text>
+<text x="24" y="207.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||                                                                   |</text>
+<text x="24" y="225.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||Exact immutable prepared call (JSON, escaped controls):            |</text>
+<text x="24" y="242.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||{                                                                  |</text>
+<text x="24" y="260.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||  &quot;tool&quot;: &quot;multi_edit&quot;,                                            |</text>
+<text x="24" y="277.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||  &quot;studio_id&quot;: &quot;mock-studio-1&quot;,                                    |</text>
+<text x="24" y="295.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||  &quot;arguments&quot;: {                                                   |</text>
+<text x="24" y="312.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||    &quot;code&quot;: &quot;print(&#x27;Synthetic Phase 2 request; no Studio effects&#x27;)&quot;|</text>
+<text x="24" y="330.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||,                                                                  |</text>
+<text x="24" y="347.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||    &quot;studio_id&quot;: &quot;mock-studio-1&quot;                                   |</text>
+<text x="24" y="365.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||  }                                                                |</text>
+<text x="24" y="382.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||}                                                                  |</text>
+<text x="24" y="400.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                             ||                                                                   |</text>
+<text x="24" y="417.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">+-----------------------------++-------------------------------------------------------------------+</text>
+<text x="24" y="435.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">+ Activity / newest first -------------------------------------------------------------------------+</text>
+<text x="24" y="452.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|   0s  Validated configuration loaded                                                             |</text>
+<text x="24" y="470.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                                                                                                  |</text>
+<text x="24" y="487.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">|                                                                                                  |</text>
+<text x="24" y="505.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">+--------------------------------------------------------------------------------------------------+</text>
+<text x="24" y="522.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">Mock ready. n opens synthetic scenarios. No Studio or tunnel is running.</text>
+<text x="24" y="540.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b"></text>
+<text x="24" y="557.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b"></text>
+<text x="24" y="575.0" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">a Approve once  r Reject  R Note  c Cancel</text>
+<text x="24" y="592.5" xml:space="preserve" font-family="monospace" font-size="13" fill="#17212b">Tab Focus  PgUp/PgDn Scroll  ? Help  q Quit</text>
+<text x="24" y="634" font-family="monospace" font-size="10" fill="#4b5968">Mock only. No Studio connection, HTTP listener, cloudflared or public release.</text>
+</svg>

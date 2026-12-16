@@ -3,7 +3,8 @@
 ## Current authority and context recovery
 
 Phases 0 and 1 are complete. The user approved the main/review layout, initial
-bindings and the thin / action picker. Phase 2 is not started. The original
+bindings and the thin / action picker. Phase 2 is built locally, with Windows CI
+and interactive verification pending. The original
 notebook below is preserved for rationale, not as current implementation status.
 
 Release decision: complete the roadmap and test/harden/tune the app before its

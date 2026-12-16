@@ -1,0 +1,29 @@
+Studio Tool Relay | MOCK
+ + Permissions draft -----------------------------------------------------------------------------+
+ |Unchanged draft | Active policy unchanged until save succeeds.                                  |
+ |1 Allow  2 Ask  3 Deny | s Save | Esc Discard                                                   |
+ |> mock_slow: Ask                                                                                |
+ |  mock_unavailable: Ask                                                                         |
+ |  multi_edit: Ask                                                                               |
+ |  script_read: Allow                                                                            |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ + PgUp/PgDn Scroll | Esc Cancel -----------------------------------------------------------------+

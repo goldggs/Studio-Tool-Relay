@@ -31,6 +31,19 @@ jobs:
         run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --locked --all-features
+      - name: Build Windows mock verification executable
+        if: matrix.os == 'windows-latest'
+        run: cargo build --locked --bin studio-tool-relay
+      - name: Upload Windows mock verification executable (not a release)
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase2-mock-verification-windows-x64
+          path: |
+            target/debug/studio-tool-relay.exe
+            docs/mock-testing.md
+          if-no-files-found: error
+          retention-days: 14
       - name: Arena-side probe helper tests
         run: python -m unittest discover -s tools -p 'test_*.py'
       - name: Build Windows discovery test package

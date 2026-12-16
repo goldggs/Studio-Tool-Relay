@@ -1,0 +1,30 @@
+Studio Tool Relay | MOCK ready
+No Studio | No relay | n Mock
++ Requests [0] ---------------++ Review | Enter Inspect -------------------------------------------+
+|No requests                  ||No request selected.                                               |
+|n opens mock scenarios       ||n opens synthetic scenarios. Enter inspects.                       |
+|                             ||Studio: not connected                                              |
+|                             ||Relay: disabled (mock mode)                                        |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
+|                             ||                                                                   |
++-----------------------------++-------------------------------------------------------------------+
++ Activity / newest first -------------------------------------------------------------------------+
+|   0s  Validated configuration loaded                                                             |
+|                                                                                                  |
+|                                                                                                  |
++--------------------------------------------------------------------------------------------------+
+Mock ready. n opens synthetic scenarios. No Studio or tunnel is running.
+
+
+Tab Focus  Enter Inspect  p Permissions
+n Mock  / Commands  ? Help  q Quit

@@ -1,6 +1,7 @@
 # Studio Tool Relay: implementation phases
 
-Status: Phases 0 and 1 complete under their documented exit criteria. Implementation 11324d6 passed Windows/Linux CI; live Windows discovery/text/image, authenticated Arena/tunnel round trip and controlled-stop endpoint checks passed. Phase 2 has not started. See ../evidence/phase-0-1.md.
+Status: Phases 0 and 1 complete under their documented exit criteria. Implementation 11324d6 passed Windows/Linux CI; live Windows discovery/text/image, authenticated Arena/tunnel round trip and controlled-stop endpoint checks passed. Phase 2 is implemented locally; Windows CI and interactive console verification
+remain pending. See ../evidence/phase-2.md and ../evidence/phase-0-1.md.
 
 ## Working rules
 
@@ -37,6 +38,11 @@ Deliverables:
 Exit: automated tests prove invalid/denied requests never dispatch, altered payloads cannot reuse approval, and duplicate submissions do not execute twice within the supported retention/session contract.
 
 ## Phase 2: usable local TUI
+
+Current: implemented locally against an explicitly labelled mock adapter. Linux
+checks pass; Windows CI and interactive smoke verification are not yet recorded.
+Do not call the phase closed until the outstanding checks are reviewed. See
+[Phase 2 evidence](../evidence/phase-2.md).
 
 Deliverables:
 - Calm, compact fixed navigation inspired by Helix/gitui, with conventional status and actionable errors. No chat or conversational output.

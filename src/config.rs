@@ -114,6 +114,15 @@ impl Config {
         }
         Ok(Self { file })
     }
+    /// A staged exact-name edit. No policy, file or active request changes here.
+    pub fn with_permission(&self, tool: Id, permission: Permission) -> Result<Self, Error> {
+        let mut next = self.clone();
+        next.file.tools.insert(tool, permission);
+        if next.file.tools.len() > 256 {
+            return Err(Error::Field("tools"));
+        }
+        Ok(next)
+    }
     pub fn limits(&self) -> Limits {
         let l = &self.file.limits;
         Limits {

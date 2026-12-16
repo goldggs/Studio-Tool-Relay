@@ -6,8 +6,9 @@ A Windows-native Rust TUI for connecting a remote agent to local Studio through
 an ephemeral Cloudflare tunnel, with tool permissions and exact-request approval.
 
 **Status: early development. Not a usable relay or a security-reviewed release.**
-The current executable only reports that the runtime is not implemented. It does
+The executable now has an explicitly labelled `--mock` ratatui interface. It does
 not open a listener, start Studio, download anything, or create a tunnel.
+See [mock operation and testing](docs/mock-testing.md).
 
 ## Implemented
 
@@ -21,12 +22,15 @@ not open a listener, start Studio, download anything, or create a tunnel.
 - Local nonblocking execution owner with retained results and failure handling.
 - Bounded YAML config, exact-name Balanced defaults and idle catalog/transport monitoring.
 - Queue expiry/cancellation and conservative retirement of uncertain sessions.
-- Automated core/catalog/process/lifecycle tests and CI configuration.
+- Focused exact-request review, optional rejection notes, separate policy drafts,
+  bounded activity, keyboard help and deterministic / command picker.
+- Validated YAML load/reload and atomic saves on a bounded configuration worker.
+- Narrow/no-color/ASCII presentation and terminal restoration on return/panic.
+- Automated core/catalog/process/lifecycle/UI/persistence tests and CI configuration.
 
 ## Planned
 
-Production Windows Studio integration, ratatui interface, configuration persistence,
-authenticated HTTP access,
+Production Windows Studio integration, authenticated HTTP access,
 headless cloudflared, verified downloads, and prompted updates.
 
 No session-wide approval grants. Broader permission changes belong in settings.
@@ -44,7 +48,8 @@ cargo test --locked --all-features
 ```
 
 Phases 0 and 1 are complete under their documented exit criteria, including
-Windows/Linux CI and deliberate live Studio/tunnel checks. Phase 2 has not started.
+Windows/Linux CI and deliberate live Studio/tunnel checks. Phase 2 is implemented
+locally; its Windows CI/interactive verification remains pending.
 See [the evidence and limits](docs/evidence/phase-0-1.md).
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,

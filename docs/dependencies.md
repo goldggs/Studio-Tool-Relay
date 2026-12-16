@@ -8,6 +8,9 @@
 | serde_json | MCP JSON | Committed lockfile |
 | jsonschema | Runtime validation | Defaults disabled; no file/HTTP resolution |
 | serde-saphyr | Bounded YAML parsing/serialization | Only deserialize/serialize features |
+| ratatui 0.30.2 | Terminal layout/widgets/test backend | Defaults off; crossterm_0_29 backend only |
+| crossterm 0.29 | Portable input, raw/alternate screen, paste | Defaults off; events/windows/bracketed-paste |
+| tempfile 3.27 | Private same-directory staging and cross-platform atomic replace | No handwritten platform FFI |
 
 Rust 1.89.0 is pinned; declared MSRV is 1.89 to match the maintained YAML parser.
 This deliberately replaces the old 1.85.1 pin instead of claiming untested old
@@ -16,8 +19,8 @@ compiler support. Windows/Linux CI use the same pin and lockfile.
 Config budgets: 64 KiB input, depth 16, 4096 nodes, 8192 parser events, no aliases or
 anchors. No include/interpolation features. Reject duplicate/unknown keys, extra
 documents, invalid types/versions and invalid numeric/cross-field limits. Errors do
-not echo YAML. Replacement validates before mutation; atomic disk writes/Windows
-ACLs remain later runtime work. Empty/default configuration can use `{}`.
+not echo YAML. Replacement validates before mutation; the settings adapter now
+adds atomic disk writes. Windows ACL hardening remains later work. Empty/default configuration can use `{}`.
 
 Schema profile: internal acyclic JSON Pointer references, bounded graph traversal,
 no network or filesystem lookup. Dynamic/recursive/external references are rejected,
@@ -27,7 +30,6 @@ Phase 6 hardening. No absolute-security claim is made.
 
 ## Planned runtime choices
 
-- ratatui + crossterm, one backend, feature review before adding.
 - A maintained small HTTP server selected for resource-limit support, not raw crate
   count; no async stack without a demonstrated need.
 - OS entropy through maintained getrandom-based code, and reviewed constant-time
@@ -77,3 +79,26 @@ Rust HTTPS stack. It uses explicit consent, publisher/asset/SHA pinning and norm
 TLS, but is not the product updater or an independently signed trust chain.
 Process-only ExecutionPolicy Bypass is disclosed before download; no persistent
 policy changes or admin elevation. CI exercises Windows PowerShell compatibility.
+
+## Phase 2 terminal review
+
+Ratatui (MIT, MSRV 1.88), crossterm (MIT) and tempfile (MIT/Apache-2, MSRV 1.63)
+were checked against the pinned Rust 1.89 toolchain. Default Ratatui all-widgets,
+calendar, macros and extra backend features are not selected. No async runtime,
+file-watcher, shell editor launcher, logging framework or second terminal backend
+was added. Standard channels supply bounded I/O; core request limits bound history.
+The lockfile also records optional dependencies; that is not proof all are linked.
+
+Official lifecycle guidance checked 2026-12-15:
+- https://docs.rs/ratatui/0.30.2/ratatui/fn.try_init.html
+- https://docs.rs/ratatui/0.30.2/ratatui/fn.restore.html
+- https://www.ratatui.rs/recipes/apps/panic-hooks/
+
+Use try_init with a pre-existing RAII restoration guard, restore on initialization
+failure and Result exit, and preserve restoration before panic output. Panic output
+is a static message, not an upstream-bearing payload. Cleanup is best effort;
+forced termination/power loss cannot run a destructor or panic hook. PTY subprocess
+tests verify normal/error/panic paths. The CLI Guidelines (https://clig.dev/) also
+informed explicit help/recovery, TTY checks and restrained semantic color; that
+guide does not itself specify fullscreen TUI layout. The approved UI spec remains
+the layout authority.

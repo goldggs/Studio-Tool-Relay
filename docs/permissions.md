@@ -45,7 +45,8 @@ Ask, while nonexistent names fail catalog validation before approval.
 
 This supersedes tentative screenshot auto-allow and bundled playtest grants in the
 historical notebook. The user chose Balanced categories; these conservative
-individual engineering defaults remain editable through YAML and later the TUI.
+individual engineering defaults are editable through YAML and the separate mock
+TUI settings. Production live-tool settings wiring remains Phase 3.
 There are no default Deny entries; explicit Deny overrides are supported.
 
 `Policy::balanced()` is central; `Config::policy()` layers exact YAML overrides.

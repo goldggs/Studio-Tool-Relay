@@ -22,10 +22,11 @@ the next phase. Docs-only pushes/PRs should skip full CI using the existing filt
 6. [Catalog/MCP](docs/catalog-and-mcp.md): discovery, offline validation profile, framing.
 7. [Configuration](docs/configuration.md) and [permissions](docs/permissions.md): validated YAML and exact defaults.
 8. [HTTP contract](docs/api.md): future routes, authentication and recovery semantics.
-9. [UI baseline](docs/ui-spec.md): user-approved layout/keys/palette, not an implemented TUI.
-10. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
-11. [Contributing](CONTRIBUTING.md): checks and change expectations.
-12. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.
+9. [UI baseline](docs/ui-spec.md): user-approved layout/keys/palette and implemented mock details.
+10. [Mock operation](docs/mock-testing.md) and [Phase 2 evidence](docs/evidence/phase-2.md).
+11. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
+12. [Contributing](CONTRIBUTING.md): checks and change expectations.
+13. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.
 
 ## Non-negotiable rules
 

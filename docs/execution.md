@@ -1,7 +1,9 @@
 # Local execution owner
 
 `execution::Session` owns one MCP client, one immutable catalog, local policy, and
-request/result records. It is the preferred entry point for the future TUI/runtime.
+request/result records. It is the preferred entry point for the production TUI/runtime.
+The Phase 2 mock instead supplies synthetic timed completions to the same Relay
+core; it does not spawn a Studio process. See mock-testing.md and architecture.md.
 It adds no network listener, authentication, GUI, or automatic reconnect.
 
 ## Integration sequence

@@ -8,10 +8,19 @@ state or a user decision changes, especially before pausing a substantial task.
 ## Current task and authorization
 
 - Project: Studio Tool Relay, https://github.com/goldggs/Studio-Tool-Relay .
-- User authorized completion of Phases 0 and 1. Both are now complete under their
-  documented exit criteria. Phase 2 has NOT started or received a new go-ahead.
-- Latest question asks what Phase 2 covers; it is discussion, not authorization
-  to implement it yet. Keep design/phase tracking reliable across context cutoffs.
+- Phases 0 and 1 are complete at their documented scope. User explicitly authorized
+  Phase 2 with "Build it now." It is built locally; Windows verification remains open.
+- Phase 2 is implemented locally: ratatui/crossterm, bounded config worker/atomic
+  store, mock adapter through real Relay, scoped typed actions, safe scrollable
+  rendering and terminal restoration. See docs/evidence/phase-2.md.
+- Linux fmt/Clippy/all-features tests and Python checks pass: 111 integration tests
+  plus 3 Python helpers. Five buffer snapshots and actual PTY workflow/normal/
+  error/panic restoration checks pass. New Windows checks have NOT run.
+- Push dry-run failed because no transient authentication remains after context
+  recovery. No PAT was stored; ask for fresh transient repo-scoped authorization.
+- Next: inspect the local Phase 2 commit, push when authenticated, verify Windows CI,
+  then review Windows interactive smoke evidence. Phase 2 is not closed yet.
+  No authorization for Phase 3 or release.
 - User explicitly decided to finish the roadmap, test, harden and tune the app
   before a stable standalone .exe release. No public alpha/prerelease is assumed;
   earlier intermediate-release suggestions are superseded. Development-only
@@ -41,8 +50,8 @@ Workspace roblox-mcp-bridge files are recovery pointers, not a second active pla
   relay -> official Studio stdio MCP. No Cloudflare login/named tunnel.
 - One application executable/terminal owns processes. cloudflared is external;
   prompt before a verified download. Prompt before installing bridge updates.
-- YAML app configuration/policy, necessary JSON contracts. Both manual and in-app
-  configuration editing; persistence/atomic save is not implemented yet.
+- YAML app configuration/policy, necessary JSON contracts. Manual and in-app
+  editing and atomic save now exist in the mock UI; see configuration.md for limits.
 - Balanced exact-name defaults. Unknown/new tools Ask, nonexistent tools fail
   validation. No fuzzy name/argument corrections or silently dropped properties.
 - Approve one immutable request/payload/target. No session/always-allow grants in
@@ -84,9 +93,9 @@ workflow_dispatch; code/workflow/mixed changes still run CI.
 - Verification package Job Object ownership is developer harness plumbing, NOT
   completed production launcher, tunnel runtime or security certification.
 
-The default application remains a nonfunctional placeholder. No TUI, production
-HTTP server/auth/rate limiting, updater or complete Studio forwarding integration
-is claimed. Only representative live reads/screenshot were executed, not all tools.
+The application now has an explicit --mock TUI. Production HTTP/auth/rate limiting,
+updater and complete Studio forwarding are not implemented. Only representative
+live reads/screenshot were executed in Phase 0, not all tools.
 
 ## User workflow preferences
 
@@ -120,7 +129,6 @@ python -m unittest discover -s tools -p 'test_*.py'
 ```
 
 Inspect git status/diff before edits. Do not assume an old CI result validates a
-new code commit. Next implementation phase, when authorized: approved mock-backed
-ratatui workflow, exact review/rejection notes, separate policy editing, validated
-atomic YAML persistence and resize/no-color/terminal-safety tests. Do not skip to
-public exposure or publish a release without a deliberate decision.
+new code commit. Phase 2 is now implemented and locally verified. Finish push and
+Windows verification, then review the phase exit before new integration work.
+Do not skip to public exposure or publish a release without a deliberate decision.

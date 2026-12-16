@@ -1,0 +1,18 @@
+Studio Tool Relay | MOCK ready
+No Studio | No relay | n Mock
++ mock-001 | PgUp/PgDn ----------------+
+|ID: mock-001                          |
+|State: Ask                            |
+|Queue time remaining: XXs             |
+|Active policy: Ask                    |
+|                                      |
+|Exact immutable prepared call (JSON, e|
++--------------------------------------+
++ Activity / newest first -------------+
+|   0s  Validated configuration loaded |
++--------------------------------------+
+Mock ready. n opens synthetic scenarios.
+ No Studio or tunnel is running.
+
+a Once  r Reject  R Note  c Cancel
+Tab Focus  ? Help  q Quit

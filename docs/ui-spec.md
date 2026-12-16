@@ -1,7 +1,8 @@
 # Terminal layout and interaction baseline
 
 **Baseline approved by the user on 2026-12-15**, including the initial keys and
-thin / action picker. No TUI exists yet; this is the accepted Phase 2 design.
+thin / action picker. The Phase 2 mock TUI now implements this baseline; see
+[mock operation](mock-testing.md) and [verification](evidence/phase-2.md).
 
 ## Main view, conceptual 100 columns
 
@@ -63,3 +64,19 @@ changing the actual stored/approved/forwarded payload.
 Phase 2 snapshot/review states: idle, approval, long code, note input, settings,
 expiry, active cancellation, unavailable result, disconnect, narrow/no-color/ASCII,
 Unicode paths and malicious terminal control text.
+
+## Implementation details
+
+The mock uses compact request IDs/state labels in its list; the focused review
+contains full tool/target/arguments and the request ID remains in its border while
+scrolling. The minimum usable viewport is 40 x 14; smaller sizes retain state and
+show a resize notice. Below 80 columns, Requests/Review share a focus-selected
+region. No-color retains all labels; ASCII escapes JSON Unicode with valid JSON
+surrogate pairs, preserving meaning. PgUp/PgDn access full overlay content too.
+
+Additional mock/runtime keys: n scenarios, D disconnect, c confirmed cancellation,
+e YAML append/backspace/paste draft, L reload. Separate settings use 1/2/3 for
+Allow/Ask/Deny and s for validated atomic save; Ctrl+S saves YAML drafts. Modified
+approval keys (Ctrl/Alt/Super) and actions behind overlays do nothing. Terminal
+activity contains metadata-only typed events, not redacted guesses at arbitrary
+upstream prose. Exact local review intentionally includes original sensitive values.

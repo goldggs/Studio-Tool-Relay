@@ -2,70 +2,75 @@
 
 ## Roadmap position
 
-- **Phase 0 complete:** contracts, dependency/trust choices, Balanced tool policy,
-  approved UI baseline, live Windows discovery/text/image verification, and an
-  authenticated Arena-to-user temporary-tunnel round trip with post-stop check.
+- **Phase 0 complete:** contracts, dependency/trust choices, Balanced policy,
+  approved UI baseline, live Windows discovery/text/image checks, authenticated
+  Arena-to-user temporary-tunnel round trip and post-stop endpoint check.
 - **Phase 1 complete:** supported-profile local execution core and mock-backed
-  functional exit criteria, with Windows/Linux CI passing.
-- **Phase 2 and later have not started.** The product executable remains a
-  nonfunctional placeholder; the verification package is a developer harness.
+  functional exit criteria, with Windows/Linux CI passing at its recorded baseline.
+- **Phase 2 built locally, verification not closed:** explicit `--mock` ratatui UI,
+  full exact-request review, focused one-request decisions, separate settings,
+  atomic YAML persistence and nonblocking configuration/event handling.
+- **Phases 3-6 not started:** no production Studio launcher, HTTP listener, tunnel,
+  downloads or updater. No public app release or app-release workflow was added.
 
-Closure evidence and scope: [Phase 0/1 ledger](evidence/phase-0-1.md).
-This is not a finished relay, production security certification or proof that
-all 47 Studio tools have been executed.
+Phase 2 authorization was explicit: "Build it now." It does not authorize silently
+starting the later production integration/exposure phases.
 
-## Verified foundation
+## Current verification
 
-Bounded YAML/config validation; typed domain/errors; offline schema and argument
-validation; exact immutable approval and optional rejection notes; live policy/
-expiry checks; bounded identities/results; duplicate-safe dispatch; uncertain
-outcomes and conservative restart semantics; serialized MCP ownership; idle
-transport/catalog-change observation; separate subprocess mock; exact-name
-Balanced defaults with unknown tools Ask.
+Rust 1.89.0 on Linux: formatting/Clippy with warnings denied, **111 integration
+tests**, and **3 Python helper tests** pass. The new tests cover focused approval,
+note confirmation, policy activation only after successful persistence, invalid
+reloads, active cancellation/disconnect/timeout uncertainty, expiry under an open
+overlay, unavailable results, full long-code access, terminal-control escaping,
+Unicode/ASCII/no-color/narrow rendering, snapshots and CLI refusal behavior.
 
-Rust 1.89.0 formatting/Clippy, **70 Linux / 71 Windows integration tests** and three
-Python tests pass on implementation 11324d6. Its
-[CI/build record](evidence/verification-package-build.md) includes downloader
-verification, Windows Job Object termination, source/hash-verified packaging.
-Later documentation-only evidence updates do not change the tested code.
+A real Linux PTY subprocess test verifies mock input -> note rejection -> policy
+save -> quit, plus terminal attributes/alternate screen/paste restoration on normal
+return, deliberate error return and panic. No raw panic payload is printed.
 
-## Live evidence
+**Pending:** push/authentication, Windows CI and an interactive Windows console
+smoke review. The existing CI now has a development-only mock executable artifact
+step, not a release job. No new Windows binary or Windows success is claimed until
+that run completes. See [Phase 2 evidence](evidence/phase-2.md) and
+[operation/testing](mock-testing.md).
 
-- [Windows content test](evidence/windows-live-content-pass.md): 47 tools, one
-  Studio after 3 queries / 1104 ms, Edit state and shallow hierarchy text, an
+## Implemented foundation
+
+Bounded YAML/config validation; typed errors; offline schema validation; immutable
+prepared calls and exact approval; separate balanced exact-name Allow/Ask/Deny;
+rejection notes with no policy effects; live dispatch checks; deadlines and bounded
+history/results; duplicate-safe submission; uncertainty and no blind replay;
+serialized stdio MCP owner and idle transport/catalog-change observation. The UI
+currently uses the synthetic adapter through the same Relay core, not a live
+Studio Session. See [architecture](architecture.md).
+
+Historical implementation 11324d6 passed 70 Linux / 71 Windows integration tests,
+three Python tests, and verification-package checks. This is prior foundation
+evidence, not Windows verification of the new Phase 2 code.
+
+## Live evidence and limits
+
+- [Phase 0/1 ledger](evidence/phase-0-1.md) and
+  [Windows content test](evidence/windows-live-content-pass.md): 47 discovered
+  tools, one Studio after 3 queries / 1104 ms, Edit state, hierarchy text and an
   explicitly consented JPEG independently matched/decoded locally.
 - [Tunnel and teardown](evidence/tunnel-roundtrip.md): missing/wrong/correct auth
-  returned 401/401/200 from Arena; correct auth returned the exact per-run marker.
-  The user stopped the test, the returned error file was empty, and the old
-  endpoint then returned HTTP 530 without the marker.
-- A remote HTTP failure proves endpoint unavailability, not independent inspection
-  of every Windows process. Controlled stop reporting and automated Job Object
-  tests support the developer harness; production lifecycle hardening remains later.
-- Initial schema-budget and registration-readiness defects were corrected and
-  regression-tested. Historical failed probes remain documented, not rewritten
-  into successes. Initial DNS failure resolved before the successful HTTPS test.
+  returned 401/401/200 from Arena with exact marker on success. The user stopped
+  the developer test; the old endpoint later returned 530 without the marker.
+  This is endpoint unavailability, not independent enumeration of Windows processes.
+- Raw user inputs, images, probe executables and both root tunnel JSONs were removed
+  at the user's request. Retain the evidence summaries, not secret-bearing data.
 
-No raw user responses, images, Studio identity, connection URL, bearer token or
-nonce are committed. The local uploads remain private workspace inputs.
+Not all 47 tools have been executed. Atomic config visibility is not a power-loss
+journal or hostile-filesystem/Windows ACL guarantee. Exact local review is not
+redacted; activity admits only typed metadata. Request history is not persisted.
+Forced termination cannot guarantee terminal cleanup. Windows interactive behavior
+and real Studio process ownership remain explicit future checks.
 
-## Next: Phase 2, not started
+## Current contracts
 
-Implement the approved ratatui interface against the mock backend: activity,
-connection state, exact focused approval review, rejection notes, separate policy
-settings, validated atomic YAML persistence, help and the approved / action picker.
-Check resize/narrow/no-color behavior, untrusted terminal text and terminal cleanup.
-Phase 0/1 closure does not authorize silently skipping to public Studio exposure.
-
-Production Studio launcher/descendant ownership, full capability/content coverage,
-HTTP/auth/rate limits, audit persistence, tunnel runtime, signed updates and release
-hardening remain in Phases 3-6. A harness implementing a narrow test is not the
-corresponding finished production feature.
-
-## Contracts and documentation
-
-- [Architecture](architecture.md), [requests](requests.md), [execution](execution.md).
-- [Catalog/MCP](catalog-and-mcp.md), [configuration](configuration.md), [permissions](permissions.md).
-- [HTTP contract](api.md): design only; no running production endpoints.
-- [Approved UI baseline](ui-spec.md), [dependency/trust choices](dependencies.md).
-- [Guided verification](verification.md): consent, privacy and reproduction.
-- [Full phase plan](planning/PHASES.md).
+[Architecture](architecture.md), [requests](requests.md), [execution](execution.md),
+[catalog/MCP](catalog-and-mcp.md), [configuration](configuration.md),
+[permissions](permissions.md), [HTTP design](api.md), [UI baseline](ui-spec.md),
+[dependencies/trust](dependencies.md), [phase plan](planning/PHASES.md).

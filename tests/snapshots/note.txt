@@ -1,0 +1,29 @@
+Studio Tool Relay | MOCK
+ + Reject note (agent-visible) -------------------------------------------------------------------+
+ |Request mock-001 | 46 / 2048 bytes                                                              |
+ |Note focused                                                                                    |
+ |                                                                                                |
+ |  Reject | Esc Cancel                                                                           |
+ |Tab switches note / Reject. Enter confirms only on Reject.                                      |
+ |Please narrow the edit to the selected script.                                                  |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ |                                                                                                |
+ + PgUp/PgDn Scroll | Esc Cancel -----------------------------------------------------------------+
