@@ -1,6 +1,6 @@
 # Studio Tool Relay: implementation phases
 
-Status: Phase 1 functional exit criteria met locally. Phase 0 design deliverables are prepared, but live Windows Studio evidence, a successful Arena/tunnel probe and user layout agreement remain open. See ../evidence/phase-0-1.md.
+Status: Phase 1 functional exit criteria met, with Windows/Linux CI passing on implementation commit f10aaa3. Phase 0 layout is user-approved; live Windows Studio evidence and a successful Arena/tunnel probe remain open. See ../evidence/phase-0-1.md.
 
 ## Working rules
 

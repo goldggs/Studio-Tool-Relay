@@ -44,7 +44,7 @@ cargo test --locked --all-features
 ```
 
 Phase 1 functional criteria are met locally. Phase 0 still has external verification
-and user-layout-review gates; see [the evidence](docs/evidence/phase-0-1.md).
+gates; see [the evidence](docs/evidence/phase-0-1.md).
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,
 [the current status](docs/status.md), and [the phase plan](docs/planning/PHASES.md).

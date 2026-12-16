@@ -1,7 +1,7 @@
 # Terminal layout and interaction baseline
 
-**Proposal awaiting user review.** The visual direction was approved, not this exact
-layout or keys. No TUI exists yet; the Phase 0 agreement gate remains open.
+**Baseline approved by the user on 2026-12-15**, including the initial keys and
+thin / action picker. No TUI exists yet; this is the accepted Phase 2 design.
 
 ## Main view, conceptual 100 columns
 
@@ -28,7 +28,7 @@ layout or keys. No TUI exists yet; the Phase 0 agreement gate remains open.
 IDs/places are illustrative. No chat transcript, persona, conversational responses,
 typing effect, shell prompt, or natural-language interpretation.
 
-## Proposed interactions
+## Accepted initial interactions
 
 - Arrows and optional j/k navigate, Tab changes focus. New arrivals never move the
   user's selection. Enter inspects; it never approves by default.
@@ -41,9 +41,9 @@ typing effect, shell prompt, or natural-language interpretation.
   review leaves its request pending until rejection or expiry.
 - p opens separate permission settings. Clearly distinguish live edits, drafts and
   persisted YAML; invalid drafts never replace active policy.
-- / is proposed as a thin action picker for status, permissions, logs, help and
+- / is a thin action picker for status, permissions, logs, help and
   quit. Same typed actions as shortcuts; no replies or transcript. It can be omitted
-  at review without changing the core.
+  later by an explicit design revision without changing the core.
 - q requests shutdown, with an explicit active-work warning. Shutdown does not
   guarantee Studio rolled back or stopped an already-received action.
 

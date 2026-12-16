@@ -12,11 +12,11 @@ and approvals; a written checklist is not proof that a live system worked.
 | Live Windows Studio initialize/discovery/schema/content verification | **Blocked: no interactive Studio here** | Run discovery-only example below; hosted Windows mock CI is not this test |
 | Authenticated HTTPS tunnel round trip from Arena | **Attempted, failed** | Disposable probe below; generated hostname did not resolve from this sandbox |
 | API/error/session/recovery contract | Complete as design | docs/api.md, requests.md, execution.md; no HTTP server claimed |
-| Main/approval layout and initial key proposal | Written; **user approval outstanding** | docs/ui-spec.md; palette remains proposed, not silently approved |
+| Main/approval layout and initial keys | **Approved by user** | User selected Approve the baseline, including the / picker, on 2026-12-15; docs/ui-spec.md |
 | Current Balanced tool map | Complete engineering baseline | docs/permissions.md; central exact-name preset plus YAML overrides |
 | Dependencies and download/update trust | Complete design decisions | docs/dependencies.md; production downloader/updater not implemented |
 
-**Phase 0 is not fully closed.** Do not convert the three bold external gates into
+**Phase 0 is not fully closed.** Do not convert the remaining external gates into
 passes just to claim a finished phase. The user requested closure; evidence remains
 required. The unsuccessful sandbox tunnel probe does not prove that a tunnel hosted
 on the user's Windows network would fail, but it does not validate that path either.
@@ -76,8 +76,10 @@ before sharing/committing. A real Studio inventory can differ from website docs.
 
 ## Phase 1: local core with mock Studio
 
-**Functional exit criteria met locally.** The core is not a public relay or security
-certification. Remote Windows CI results must be checked per commit.
+**Functional exit criteria met; implementation commit f10aaa3 passed Windows and
+Linux CI.** The core is not a public relay or security certification.
+Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49685161678 .
+Documentation-only approval updates after that commit do not alter the code tested.
 
 | Requirement | Implemented evidence |
 | --- | --- |

@@ -9,7 +9,7 @@ infrastructure, not a conversational application.
 4. [Catalog/MCP](docs/catalog-and-mcp.md): discovery, offline validation profile, framing.
 5. [Configuration](docs/configuration.md) and [permissions](docs/permissions.md): validated YAML and exact defaults.
 6. [HTTP contract](docs/api.md): future routes, authentication and recovery semantics.
-7. [UI proposal](docs/ui-spec.md): awaiting user layout/interaction review, not an implemented TUI.
+7. [UI baseline](docs/ui-spec.md): user-approved layout/keys/palette, not an implemented TUI.
 8. [Dependencies/trust](docs/dependencies.md) and [security](SECURITY.md): limits, downloads, residual risks.
 9. [Contributing](CONTRIBUTING.md): checks and change expectations.
 10. [Phase plan](docs/planning/PHASES.md) and [historical notebook](docs/planning/DESIGN.md): context.

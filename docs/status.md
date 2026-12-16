@@ -2,16 +2,16 @@
 
 ## Roadmap position
 
-- **Phase 1: functional local-core exit criteria met.** See the evidence ledger and
+- **Phase 1: functional core exit criteria met, Windows/Linux CI passed.** See the evidence ledger and
   supported-profile limits. This is not a finished app or a security certification.
-- **Phase 0: code/design deliverables prepared; three gates remain open:** live
-  Windows Studio verification, successful authenticated Arena/tunnel round trip,
-  and user review of the proposed terminal layout/keys/palette.
+- **Phase 0: code/design deliverables prepared; two gates remain open:** live
+  Windows Studio verification and a successful authenticated Arena/tunnel round trip.
+  The user approved the layout, initial keys and / action picker on 2026-12-15.
 - Phase 2 TUI and later phases have not started.
 
 Full evidence, failed probe details, reproduction commands and gate-by-gate status:
 [evidence ledger](evidence/phase-0-1.md). Do not describe Phase 0 as passed until its
-remaining evidence and approval are actually obtained.
+remaining external evidence is actually obtained.
 
 ## Current foundation
 
@@ -22,8 +22,9 @@ owner; continuously monitored idle disconnect/catalog changes/floods; serialized
 MCP calls; separate subprocess mock; exact-name Balanced defaults.
 
 Local checks on pinned Rust 1.89.0: formatting and Clippy pass, **57 integration tests
-pass**. Windows/Linux CI runs per commit. A previous commit's CI result never
-verifies current changes. No real Windows Studio session has been tested here.
+pass**. Implementation commit f10aaa3 passed both Windows/Linux CI; the evidence ledger
+links to that run. Later documentation-only approval updates do not alter the
+implementation tested. No real Windows Studio session has been tested here.
 The default executable is still an explicit nonfunctional placeholder.
 
 ## Current contracts and next work
@@ -32,7 +33,7 @@ The default executable is still an explicit nonfunctional placeholder.
 - [Catalog/MCP](catalog-and-mcp.md): supported dialects, offline profile and limits.
 - [Configuration](configuration.md) and [permissions](permissions.md): actual defaults.
 - [HTTP contract](api.md): Phase 4 design, not running endpoints.
-- [UI proposal](ui-spec.md): awaiting user review before Phase 2 implementation.
+- [UI baseline](ui-spec.md): user-approved layout, initial keys and / picker.
 - [Dependency/trust choices](dependencies.md): maintained parser and artifact trust.
 
 Next work is closing the external Phase 0 gates or explicitly agreeing to proceed
