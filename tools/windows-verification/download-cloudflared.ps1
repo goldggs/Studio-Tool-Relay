@@ -39,7 +39,9 @@ try {
         $cancellation = New-Object System.Threading.CancellationTokenSource
         try {
             $cancellation.CancelAfter(15000)
-            $count = $inputStream.ReadAsync($buffer, 0, $buffer.Length, $cancellation.Token).GetAwaiter().GetResult()
+            $readTask = $inputStream.ReadAsync($buffer, 0, $buffer.Length, $cancellation.Token)
+            if (-not $readTask.Wait(15000)) { throw 'Download read timed out.' }
+            $count = $readTask.GetAwaiter().GetResult()
         } finally { $cancellation.Dispose() }
         if ($count -eq 0) { break }
         $total += $count
