@@ -52,6 +52,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => {}
             }
         }
+        if method == "tools/list" && mode == "discovery-over-limit" {
+            writeln!(output, "{}", "x".repeat(2 * 1024 * 1024 + 1))?;
+            output.flush()?;
+            continue;
+        }
+        if method == "tools/call" && mode == "large-catalog" {
+            // Valid JSON, but deliberately larger than the ordinary call cap.
+            writeln!(
+                output,
+                "{}",
+                json!({"jsonrpc":"2.0","id":id,"result":{
+                    "content":[{"type":"text","text":"x".repeat(70 * 1024)}]
+                }})
+            )?;
+            output.flush()?;
+            continue;
+        }
         if method == "tools/call" && mode == "invalid-result" {
             writeln!(
                 output,
@@ -76,6 +93,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     } else {
                         json!({"tools":[]})
                     }
+                } else if mode == "large-catalog" {
+                    let tools: Vec<_> = (0..40)
+                        .map(|i| {
+                            let mut item = tool.clone();
+                            item["name"] = json!(format!("fixture_edit_{i}"));
+                            item["description"] = json!("x".repeat(2048));
+                            item
+                        })
+                        .collect();
+                    json!({"tools":tools})
                 } else {
                     json!({"tools":[tool]})
                 }

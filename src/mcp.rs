@@ -3,10 +3,11 @@ use crate::{catalog::Tool, model::Call};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeSet,
-    io::{BufRead, BufReader, Read, Write},
+    io::{BufRead, BufReader, Write},
     process::{Child, Command, Stdio},
     sync::{
         Arc, Mutex,
+        atomic::{AtomicUsize, Ordering},
         mpsc::{self, Receiver, SyncSender},
     },
     thread,
@@ -15,6 +16,8 @@ use std::{
 
 pub const PROTOCOL_VERSION: &str = "2025-11-25";
 const MAX_FRAME: usize = 64 * 1024;
+// A tools/list response aggregates many schemas, unlike an individual call.
+const MAX_DISCOVERY_FRAME: usize = 2 * 1024 * 1024;
 const MAX_NOTIFICATIONS: usize = 16;
 const MAX_PAGES: usize = 16;
 const MAX_TOOLS: usize = 256;
@@ -47,6 +50,7 @@ pub struct Client {
     tx: Option<SyncSender<Work>>,
     rx: Receiver<Event>,
     fault: Fault,
+    receive_limit: Arc<AtomicUsize>,
     deadline: Duration,
     next_id: u64,
     pending_call: Option<(u64, Instant)>,
@@ -68,6 +72,8 @@ impl Client {
         let (tx, work_rx) = mpsc::sync_channel::<Work>(1);
         let (events, rx) = mpsc::sync_channel(16);
         let fault: Fault = Arc::new(Mutex::new(None));
+        let receive_limit = Arc::new(AtomicUsize::new(MAX_FRAME));
+        let read_limit = receive_limit.clone();
         let read_events = events.clone();
         let read_fault = fault.clone();
         let reader = thread::Builder::new()
@@ -75,7 +81,7 @@ impl Client {
             .spawn(move || {
                 let mut output = BufReader::new(output);
                 loop {
-                    match read_frame(&mut output) {
+                    match read_frame(&mut output, &read_limit) {
                         Ok(frame) => {
                             if frame.get("method").and_then(Value::as_str)
                                 == Some("notifications/tools/list_changed")
@@ -124,6 +130,7 @@ impl Client {
             tx: Some(tx),
             rx,
             fault,
+            receive_limit,
             deadline,
             next_id: 1,
             pending_call: None,
@@ -262,10 +269,20 @@ impl Client {
     }
     fn request(&mut self, method: &str, params: Value) -> Result<Value, Error> {
         let id = self.next_id()?;
-        self.exchange(
+        // Set before enqueue. The reader may already be blocked on fill_buf, so
+        // it loads the current bound after each read, not when waiting begins.
+        let limit = if method == "tools/list" {
+            MAX_DISCOVERY_FRAME
+        } else {
+            MAX_FRAME
+        };
+        self.receive_limit.store(limit, Ordering::SeqCst);
+        let result = self.exchange(
             json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}),
             Some(id),
-        )
+        );
+        self.receive_limit.store(MAX_FRAME, Ordering::SeqCst);
+        result
     }
     pub fn discover(&mut self) -> Result<Vec<Tool>, Error> {
         let mut tools = Vec::new();
@@ -390,20 +407,27 @@ fn response(event: Event, id: Option<u64>) -> Option<Result<Value, Error>> {
         })()),
     }
 }
-fn read_frame(output: &mut impl BufRead) -> Result<Value, Error> {
+fn read_frame(output: &mut impl BufRead, limit: &AtomicUsize) -> Result<Value, Error> {
     let mut line = Vec::new();
-    let read = output
-        .take((MAX_FRAME + 1) as u64)
-        .read_until(b'\n', &mut line)
-        .map_err(|_| Error::Io)?;
-    if read == 0 {
-        return Err(Error::Closed);
-    }
-    if read > MAX_FRAME {
-        return Err(Error::FrameLimit);
-    }
-    if line.last() != Some(&b'\n') {
-        return Err(Error::Protocol);
+    loop {
+        let chunk = output.fill_buf().map_err(|_| Error::Io)?;
+        if chunk.is_empty() {
+            return Err(if line.is_empty() {
+                Error::Closed
+            } else {
+                Error::Protocol
+            });
+        }
+        let end = chunk.iter().position(|b| *b == b'\n').map(|i| i + 1);
+        let used = end.unwrap_or(chunk.len());
+        if line.len().saturating_add(used) > limit.load(Ordering::SeqCst) {
+            return Err(Error::FrameLimit);
+        }
+        line.extend_from_slice(&chunk[..used]);
+        output.consume(used);
+        if end.is_some() {
+            break;
+        }
     }
     let frame: Value = serde_json::from_slice(&line).map_err(|_| Error::Protocol)?;
     if frame.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {

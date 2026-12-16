@@ -12,6 +12,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         protocol: &'static str,
         tool_calls_sent: usize,
         profile_compatible: bool,
+        profile_error: Option<String>,
+        tool_count: usize,
+        tools_json_bytes: usize,
         tools: Vec<Tool>,
     }
     let mut command = Command::new("cmd.exe");
@@ -21,11 +24,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let tools = client
         .discover()
         .map_err(|e| format!("MCP discovery failed: {e:?}"))?;
-    let compatible = Catalog::new(tools.clone()).is_ok();
+    let profile_error = Catalog::new(tools.clone()).err().map(|e| format!("{e:?}"));
+    let compatible = profile_error.is_none();
     let report = Report {
         protocol: PROTOCOL_VERSION,
         tool_calls_sent: 0,
         profile_compatible: compatible,
+        profile_error,
+        tool_count: tools.len(),
+        tools_json_bytes: serde_json::to_vec(&tools)?.len(),
         tools,
     };
     print!("{}", serde_saphyr::to_string(&report)?);

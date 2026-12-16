@@ -128,3 +128,25 @@ fn oversized_outbound_call_is_not_enqueued_and_does_not_break_framing() {
     assert!(!c.is_closed());
     assert!(c.discover().is_ok());
 }
+
+#[test]
+fn discovery_above_64k_is_accepted_but_call_limit_is_restored() -> Result<(), String> {
+    let mut c = client("large-catalog").map_err(|e| format!("{e:?}"))?;
+    for _ in 0..2 {
+        let tools = c.discover().map_err(|e| format!("{e:?}"))?;
+        assert_eq!(tools.len(), 40);
+        assert!(serde_json::to_vec(&tools).map_err(|e| e.to_string())?.len() > 65536);
+        assert!(Catalog::new(tools).is_ok());
+    }
+    assert_eq!(c.call(&call()), Err(Error::FrameLimit));
+    assert!(c.is_closed());
+    Ok(())
+}
+
+#[test]
+fn discovery_still_rejects_frames_above_two_mib() -> Result<(), String> {
+    let mut c = client("discovery-over-limit").map_err(|e| format!("{e:?}"))?;
+    assert_eq!(c.discover().map(|_| ()), Err(Error::FrameLimit));
+    assert!(c.is_closed());
+    Ok(())
+}

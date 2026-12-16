@@ -60,7 +60,11 @@ is full. Fault storage is bounded. No retries or automatic reconnect.
 Implemented:
 - Initialize, require protocol 2025-11-25 and tools capability, then initialized notice.
 - Bounded paginated discovery with repeated-cursor detection.
-- 64 KiB newline-delimited frames, JSON-RPC version/ID/result-error checks.
+- Newline-delimited frames: 64 KiB normally, bounded 2 MiB incoming frames only
+  while awaiting tools/list. Outbound stays 64 KiB. The reader rechecks the active
+  limit after each blocking read. JSON-RPC version/ID/result-error checks remain.
+  The 16-event queue can retain up to 32 MiB of raw JSON during discovery, plus
+  parsed representation/clone/allocator overhead; not a formal heap quota.
 - Nonblocking tool start/poll, plus blocking convenience for tests.
 - Basic result shape validation: content array, optional boolean isError. Full
   output-schema/content-block validation and actual image decoding remain later.
