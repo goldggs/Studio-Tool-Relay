@@ -2,73 +2,70 @@
 
 ## Roadmap position
 
-- **Phase 1: functional core exit criteria met, Windows/Linux CI passed.** See the evidence ledger and
-  supported-profile limits. This is not a finished app or a security certification.
-- **Phase 0: live Windows Studio verification passed; only the authenticated
-  Arena/tunnel round-trip and teardown check remain.** The v2 package discovered
-  47 tools and one Studio after 3 queries / 1104 ms, returned Edit state/hierarchy
-  text and a verified JPEG. See [live evidence](evidence/windows-live-content-pass.md).
-  The user approved the layout, initial keys and / action picker on 2026-12-15.
-- Phase 2 TUI and later phases have not started.
+- **Phase 0 complete:** contracts, dependency/trust choices, Balanced tool policy,
+  approved UI baseline, live Windows discovery/text/image verification, and an
+  authenticated Arena-to-user temporary-tunnel round trip with post-stop check.
+- **Phase 1 complete:** supported-profile local execution core and mock-backed
+  functional exit criteria, with Windows/Linux CI passing.
+- **Phase 2 and later have not started.** The product executable remains a
+  nonfunctional placeholder; the verification package is a developer harness.
 
-Full evidence, failed probe details, reproduction commands and gate-by-gate status:
-[evidence ledger](evidence/phase-0-1.md). Do not describe Phase 0 as passed until its
-remaining external evidence is actually obtained.
+Closure evidence and scope: [Phase 0/1 ledger](evidence/phase-0-1.md).
+This is not a finished relay, production security certification or proof that
+all 47 Studio tools have been executed.
 
-## Current foundation
+## Verified foundation
 
-Validated bounded YAML and typed domain/config; strict catalog/argument validation;
-exact approval/rejection notes; dispatch-time policy/expiry checks; bounded results
-and deduplication; typed errors and uncertain outcomes; nonblocking local execution
-owner; continuously monitored idle disconnect/catalog changes/floods; serialized
-MCP calls; separate subprocess mock; exact-name Balanced defaults.
+Bounded YAML/config validation; typed domain/errors; offline schema and argument
+validation; exact immutable approval and optional rejection notes; live policy/
+expiry checks; bounded identities/results; duplicate-safe dispatch; uncertain
+outcomes and conservative restart semantics; serialized MCP ownership; idle
+transport/catalog-change observation; separate subprocess mock; exact-name
+Balanced defaults with unknown tools Ask.
 
-Rust 1.89.0 checks pass: formatting, Clippy, **70 Linux / 71 Windows integration
-tests**, plus three Python helper tests. Readiness implementation 11324d6 passed
-both CI jobs, including downloader verification and Windows process-job cleanup.
-See [the package build evidence](evidence/verification-package-build.md).
-Documentation-only evidence updates do not alter that tested implementation.
+Rust 1.89.0 formatting/Clippy, **70 Linux / 71 Windows integration tests** and three
+Python tests pass on implementation 11324d6. Its
+[CI/build record](evidence/verification-package-build.md) includes downloader
+verification, Windows Job Object termination, source/hash-verified packaging.
+Later documentation-only evidence updates do not change the tested code.
 
-The second user-run Windows probe discovered 47 tools. Its schema-profile
-rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
-After separating schema/argument container budgets, the full returned catalog
-passes offline validation. The subsequent v2 run also passed representative live
-text/image checks; see [the live evidence](evidence/windows-live-content-pass.md).
-See [the second-run evidence](evidence/windows-probe-second-run.md).
-The default executable is still an explicit nonfunctional placeholder.
+## Live evidence
 
-## Current contracts and next work
+- [Windows content test](evidence/windows-live-content-pass.md): 47 tools, one
+  Studio after 3 queries / 1104 ms, Edit state and shallow hierarchy text, an
+  explicitly consented JPEG independently matched/decoded locally.
+- [Tunnel and teardown](evidence/tunnel-roundtrip.md): missing/wrong/correct auth
+  returned 401/401/200 from Arena; correct auth returned the exact per-run marker.
+  The user stopped the test, the returned error file was empty, and the old
+  endpoint then returned HTTP 530 without the marker.
+- A remote HTTP failure proves endpoint unavailability, not independent inspection
+  of every Windows process. Controlled stop reporting and automated Job Object
+  tests support the developer harness; production lifecycle hardening remains later.
+- Initial schema-budget and registration-readiness defects were corrected and
+  regression-tested. Historical failed probes remain documented, not rewritten
+  into successes. Initial DNS failure resolved before the successful HTTPS test.
 
-- [Requests](requests.md) and [execution](execution.md): lifecycle and recovery.
-- [Catalog/MCP](catalog-and-mcp.md): supported dialects, offline profile and limits.
-- [Configuration](configuration.md) and [permissions](permissions.md): actual defaults.
-- [HTTP contract](api.md): Phase 4 design, not running endpoints.
-- [UI baseline](ui-spec.md): user-approved layout, initial keys and / picker.
-- [Dependency/trust choices](dependencies.md): maintained parser and artifact trust.
+No raw user responses, images, Studio identity, connection URL, bearer token or
+nonce are committed. The local uploads remain private workspace inputs.
 
-Next work is closing the external Phase 0 gates or explicitly agreeing to proceed
-with them deferred, then the mock-backed ratatui prototype. Production integration,
-HTTP authentication/rate limits, audit/disk persistence, process descendants, tunnel
-runtime and updates remain later-phase implementation.
+## Next: Phase 2, not started
 
-## Guided final-gate harness
+Implement the approved ratatui interface against the mock backend: activity,
+connection state, exact focused approval review, rejection notes, separate policy
+settings, validated atomic YAML persistence, help and the approved / action picker.
+Check resize/narrow/no-color behavior, untrusted terminal text and terminal cleanup.
+Phase 0/1 closure does not authorize silently skipping to public Studio exposure.
 
-The [Windows verification package](verification.md) now implements explicit Studio
-read/screenshot consent and a separate synthetic-only tunnel with a pinned,
-verified, explicitly approved cloudflared download. It owns a kill-on-close Windows
-worker job, saves privacy-minimized summaries and supplies an Arena-side checker.
-Three Python helper tests also pass locally. Live user text/image results have passed. Tunnel and teardown observations must
-still be returned before Phase 0 closes.
-Production default Client descendant ownership is unchanged by the harness job.
+Production Studio launcher/descendant ownership, full capability/content coverage,
+HTTP/auth/rate limits, audit persistence, tunnel runtime, signed updates and release
+hardening remain in Phases 3-6. A harness implementing a narrow test is not the
+corresponding finished production feature.
 
+## Contracts and documentation
 
-The returned content-test report contained studios=[] even with a saved place.
-The next harness revision distinguishes MCP/schema discovery from live Studio
-registration: bounded same-client enumeration polling, no empty-list target prompt,
-numbered selection from actual IDs and explicit unavailable status. Its own CI/build passed; that does not establish successful live registration.
-
-
-The registration-aware v2 user run succeeded: 3 enumeration queries over 1104 ms,
-then state/hierarchy/screenshot calls all returned successful content. No further
-Studio rerun or new package is needed for this gate. Use menu 2 for the remaining
-synthetic tunnel test; never infer tunnel success from a hostname or local auth.
+- [Architecture](architecture.md), [requests](requests.md), [execution](execution.md).
+- [Catalog/MCP](catalog-and-mcp.md), [configuration](configuration.md), [permissions](permissions.md).
+- [HTTP contract](api.md): design only; no running production endpoints.
+- [Approved UI baseline](ui-spec.md), [dependency/trust choices](dependencies.md).
+- [Guided verification](verification.md): consent, privacy and reproduction.
+- [Full phase plan](planning/PHASES.md).

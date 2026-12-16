@@ -43,8 +43,9 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
 ```
 
-Phase 1 functional criteria are met locally. Phase 0 still has external verification
-gates; see [the evidence](docs/evidence/phase-0-1.md).
+Phases 0 and 1 are complete under their documented exit criteria, including
+Windows/Linux CI and deliberate live Studio/tunnel checks. Phase 2 has not started.
+See [the evidence and limits](docs/evidence/phase-0-1.md).
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,
 [the current status](docs/status.md), and [the phase plan](docs/planning/PHASES.md).

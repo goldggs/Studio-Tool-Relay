@@ -10,18 +10,19 @@ and approvals; a written checklist is not proof that a live system worked.
 | Repository, MIT, contributor/agent entry points | Complete | Root files, committed history |
 | Official Windows startup and inventory research | Complete as documentation research | Official Roblox MCP page checked, cmd.exe /c %LOCALAPPDATA%\\Roblox\\mcp.bat, stdio, explicit studio_id, 33 documented tools |
 | Live Windows Studio initialize/discovery/schema/content verification | **Passed: 47 tools, real registration, state/hierarchy text and JPEG** | [Live user run and independent local verification](windows-live-content-pass.md); reads/explicit screenshot only |
-| Authenticated HTTPS tunnel round trip from Arena | **Attempted, failed** | Disposable probe below; generated hostname did not resolve from this sandbox |
+| Authenticated HTTPS tunnel round trip from Arena and controlled teardown | **Passed: remote 401/401/200 with exact nonce; post-stop HTTP 530** | [User-hosted tunnel and independent post-stop check](tunnel-roundtrip.md); empty local error file and user_stopped report |
 | API/error/session/recovery contract | Complete as design | docs/api.md, requests.md, execution.md; no HTTP server claimed |
 | Main/approval layout and initial keys | **Approved by user** | User selected Approve the baseline, including the / picker, on 2026-12-15; docs/ui-spec.md |
 | Current Balanced tool map | Complete engineering baseline | docs/permissions.md; central exact-name preset plus YAML overrides |
 | Dependencies and download/update trust | Complete design decisions | docs/dependencies.md; production downloader/updater not implemented |
 
-**Phase 0 is not fully closed.** Do not convert the remaining external gates into
-passes just to claim a finished phase. The user requested closure; evidence remains
-required. The unsuccessful sandbox tunnel probe does not prove that a tunnel hosted
-on the user's Windows network would fail, but it does not validate that path either.
+**Phase 0 and Phase 1 are complete under their documented exit criteria.**
+The earlier failed probes below are historical evidence, not current blockers.
+The completed gates do not establish a production public relay, all-tool live
+execution coverage, an independent security audit or a finished TUI. Phase 2 has
+not started. Raw uploads and temporary connection credentials are not committed.
 
-## Tunnel probe evidence
+## Historical sandbox tunnel probe (failed, later superseded)
 
 Official cloudflared Linux amd64 release: 2026.12.0. Downloaded from the official
 GitHub asset and verified against its API-published digest:
@@ -76,9 +77,9 @@ before sharing/committing. A real Studio inventory can differ from website docs.
 
 ## Phase 1: local core with mock Studio
 
-**Functional exit criteria met; implementation commit 36d38f5 passed Windows and
+**Functional exit criteria met; implementation commit 11324d6 passed Windows and
 Linux CI.** The core is not a public relay or security certification.
-Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49766429287 .
+Verified workflow: https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49769186105 .
 Documentation-only evidence updates after that commit do not alter the code tested.
 
 | Requirement | Implemented evidence |
@@ -101,7 +102,7 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
 ```
 
-Result: formatting and Clippy pass; **67 Linux / 68 Windows integration tests pass**, plus three Python helper tests. Linux build used
+Result: formatting and Clippy pass; **70 Linux / 71 Windows integration tests pass**, plus three Python helper tests. Linux build used
 an ephemeral target directory with debug symbols disabled to avoid slow workspace
 linking. This does not change the source/lockfile or establish Windows runtime proof.
 
@@ -112,10 +113,12 @@ larger media/result retrieval, protocol-version negotiation/fallback, HTTP auth 
 flood controls, signed updates and independent adversarial review remain later
 phases. The supported schema profile is finite/offline, not arbitrary recursive
 JSON Schema or a formal CPU/heap sandbox. Reconnection requires a new session, never
-silently reuses approvals. No live Studio tool execution is claimed.
+silently reuses approvals. Only the explicitly documented read/screenshot calls
+were executed live; writes and all-tool live coverage are not claimed.
 
 
 The guided final-gate package is now available. Its [build evidence](verification-package-build.md)
 records exact artifact hashes, passing CI and the separate verified download test.
 The [verification guide](../verification.md) specifies consent and independent
-Arena-side checks. Shipping this harness does not close its live evidence gates.
+Arena-side checks. Gate closure is based on the returned live results and remote
+checks linked above, not merely on shipping the harness.

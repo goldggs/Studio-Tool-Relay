@@ -50,3 +50,11 @@ not require Studio or a new build. The user shares arena-connection.json while t
 window stays open. Follow ../verification.md; do not commit the connection file,
 its token/URL, or any private user upload. Record independent remote status/nonce
 checks and the later post-stop check without those connection secrets.
+
+
+## Subsequent tunnel closure
+
+The independent tunnel-only run and Arena checks subsequently passed 401/401/200
+with exact marker verification, followed by user_stopped/empty error output and
+HTTP 530 after stop. See [tunnel evidence](tunnel-roundtrip.md). Phase 0 is now
+closed; the pending wording above describes the state at this Studio-only test.

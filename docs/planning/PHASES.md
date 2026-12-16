@@ -1,6 +1,6 @@
 # Studio Tool Relay: implementation phases
 
-Status: Phase 1 functional exit criteria met; latest implementation 11324d6 passed Windows/Linux CI. Phase 0 layout and live Windows startup/discovery/schema/text/image evidence are complete. Only the authenticated Arena/tunnel round trip and post-stop verification remain. See ../evidence/phase-0-1.md.
+Status: Phases 0 and 1 complete under their documented exit criteria. Implementation 11324d6 passed Windows/Linux CI; live Windows discovery/text/image, authenticated Arena/tunnel round trip and controlled-stop endpoint checks passed. Phase 2 has not started. See ../evidence/phase-0-1.md.
 
 ## Working rules
 

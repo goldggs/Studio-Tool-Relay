@@ -96,7 +96,9 @@ schema errors, references, discovery/pagination, protocol/tool errors, malformed
 oversized output, timeouts, disconnects, idle catalog changes and notification floods.
 
 `cargo run --locked --example probe_studio` is Windows-only and sends discovery,
-not tools/call. See evidence/phase-0-1.md for the unverified real-Studio gate.
+not tools/call. The guided harness subsequently verified real enumeration, state,
+hierarchy and JPEG content; see evidence/windows-live-content-pass.md. This is
+not production all-tool integration coverage.
 
 The guided developer harness has an explicit synchronous
 `call_with_response_limit` helper, capped at 8 MiB, for the separately consented

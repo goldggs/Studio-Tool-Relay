@@ -154,8 +154,10 @@ MCP result budgets. Windows additionally tests kill-on-close job tree terminatio
 Python tests cover connection/lifetime validation and redirect refusal. CI validates
 and runs the downloader under Windows PowerShell, verifying the pinned download.
 
-Live text/image and external HTTPS gates stay open until actual results return.
-This harness is not their evidence in advance. Record skipped/failed tests as such;
+Live text/image and external HTTPS evidence has now returned successfully, with
+a controlled stop and independent post-stop check. See
+[evidence/tunnel-roundtrip.md](evidence/tunnel-roundtrip.md) and the Phase 0/1 ledger.
+Shipping the harness alone was not counted as this live evidence. Record skipped/failed tests as such;
 do not silently promote a developer executable to the product or skip Phase 2.
 
 
