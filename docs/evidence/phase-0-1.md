@@ -9,7 +9,7 @@ and approvals; a written checklist is not proof that a live system worked.
 | --- | --- | --- |
 | Repository, MIT, contributor/agent entry points | Complete | Root files, committed history |
 | Official Windows startup and inventory research | Complete as documentation research | Official Roblox MCP page checked, cmd.exe /c %LOCALAPPDATA%\\Roblox\\mcp.bat, stdio, explicit studio_id, 33 documented tools |
-| Live Windows Studio initialize/discovery/schema/content verification | **Discovery passed; 47 schemas pass corrected offline profile; live content unverified** | [Second user probe and offline replay](windows-probe-second-run.md); no tools/call sent |
+| Live Windows Studio initialize/discovery/schema/content verification | **Passed: 47 tools, real registration, state/hierarchy text and JPEG** | [Live user run and independent local verification](windows-live-content-pass.md); reads/explicit screenshot only |
 | Authenticated HTTPS tunnel round trip from Arena | **Attempted, failed** | Disposable probe below; generated hostname did not resolve from this sandbox |
 | API/error/session/recovery contract | Complete as design | docs/api.md, requests.md, execution.md; no HTTP server claimed |
 | Main/approval layout and initial keys | **Approved by user** | User selected Approve the baseline, including the / picker, on 2026-12-15; docs/ui-spec.md |

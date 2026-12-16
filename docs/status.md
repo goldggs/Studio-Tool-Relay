@@ -4,10 +4,10 @@
 
 - **Phase 1: functional core exit criteria met, Windows/Linux CI passed.** See the evidence ledger and
   supported-profile limits. This is not a finished app or a security certification.
-- **Phase 0: code/design deliverables prepared; two gates remain open:** live
-  Windows Studio content verification and a successful authenticated Arena/tunnel
-  round trip. Live initialization/discovery passed; the saved 47-tool catalog
-  passes offline validation after the enum-budget correction.
+- **Phase 0: live Windows Studio verification passed; only the authenticated
+  Arena/tunnel round-trip and teardown check remain.** The v2 package discovered
+  47 tools and one Studio after 3 queries / 1104 ms, returned Edit state/hierarchy
+  text and a verified JPEG. See [live evidence](evidence/windows-live-content-pass.md).
   The user approved the layout, initial keys and / action picker on 2026-12-15.
 - Phase 2 TUI and later phases have not started.
 
@@ -32,7 +32,8 @@ Documentation-only evidence updates do not alter that tested implementation.
 The second user-run Windows probe discovered 47 tools. Its schema-profile
 rejection was isolated to a 292-key enum hitting our old 256-entry schema bound.
 After separating schema/argument container budgets, the full returned catalog
-passes offline validation. Live content execution remains unverified.
+passes offline validation. The subsequent v2 run also passed representative live
+text/image checks; see [the live evidence](evidence/windows-live-content-pass.md).
 See [the second-run evidence](evidence/windows-probe-second-run.md).
 The default executable is still an explicit nonfunctional placeholder.
 
@@ -56,8 +57,8 @@ The [Windows verification package](verification.md) now implements explicit Stud
 read/screenshot consent and a separate synthetic-only tunnel with a pinned,
 verified, explicitly approved cloudflared download. It owns a kill-on-close Windows
 worker job, saves privacy-minimized summaries and supplies an Arena-side checker.
-Three Python helper tests also pass locally. Actual user text/image, tunnel and
-teardown observations still must be returned before the external gates close.
+Three Python helper tests also pass locally. Live user text/image results have passed. Tunnel and teardown observations must
+still be returned before Phase 0 closes.
 Production default Client descendant ownership is unchanged by the harness job.
 
 
@@ -65,3 +66,9 @@ The returned content-test report contained studios=[] even with a saved place.
 The next harness revision distinguishes MCP/schema discovery from live Studio
 registration: bounded same-client enumeration polling, no empty-list target prompt,
 numbered selection from actual IDs and explicit unavailable status. Its own CI/build passed; that does not establish successful live registration.
+
+
+The registration-aware v2 user run succeeded: 3 enumeration queries over 1104 ms,
+then state/hierarchy/screenshot calls all returned successful content. No further
+Studio rerun or new package is needed for this gate. Use menu 2 for the remaining
+synthetic tunnel test; never infer tunnel success from a hostname or local auth.

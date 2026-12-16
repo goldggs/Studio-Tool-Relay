@@ -48,3 +48,12 @@ Research supporting hypotheses, not a diagnosis of this user's machine:
 No authentication-disabling workaround from those reports is adopted. If readiness
 still fails, collect the Studio version and MCP panel indicator/error first, without
 requesting token contents, deleting files or changing security settings.
+
+
+## Subsequent resolution in the user's next run
+
+The registration-aware v2 run succeeded after three queries / 1104 ms, followed by
+successful state, hierarchy and explicitly consented JPEG content. See
+[the live-content evidence](windows-live-content-pass.md). This confirms readiness
+polling resolved the symptom in that run, not a universal cause for all empty lists.
+The Studio evidence gate is now passed; the independent tunnel gate remains open.
