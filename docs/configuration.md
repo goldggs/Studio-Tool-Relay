@@ -47,7 +47,10 @@ A valid staged repair can explicitly replace a syntactically invalid file.
 Save requires a prior load baseline. A same-directory create-new `.lock` sidecar
 serializes cooperating writers. Compare the current file bytes with the baseline,
 validate/serialize the full draft, write and sync a private same-directory tempfile,
-compare again, then use tempfile's atomic replace primitive. Only acknowledge and
+compare again, close the staged handle, then use tempfile's atomic replace
+primitive. Windows sharing/access errors get up to 20 retries at 25 ms on the
+worker; every replacement retry rechecks the baseline. Persistent denial fails
+closed and never deletes the original file. Only acknowledge and
 activate after successful replacement. Conflicts/I/O failures retain active policy
 and the draft. There is no remove-original-then-rename fallback. Tests include
 concurrent readers and lock cleanup after conflict. Errors expose typed categories,

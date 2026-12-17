@@ -16,10 +16,14 @@ state or a user decision changes, especially before pausing a substantial task.
 - Linux fmt/Clippy/all-features tests and Python checks pass: 111 integration tests
   plus 3 Python helpers. Five buffer snapshots and actual PTY workflow/normal/
   error/panic restoration checks pass. New Windows checks have NOT run.
-- Push dry-run failed because no transient authentication remains after context
-  recovery. No PAT was stored; ask for fresh transient repo-scoped authorization.
-- Next: inspect the local Phase 2 commit, push when authenticated, verify Windows CI,
-  then review Windows interactive smoke evidence. Phase 2 is not closed yet.
+- User supplied fresh transient authentication; implementation ed45775 was pushed.
+  CI 49997801977 passed Linux, Windows fmt/lint passed but two settings tests failed:
+  PATH_NOT_FOUND beneath a file and sharing/access-denied during atomic replace.
+- Working fix checks missing-file ancestors, closes the staged handle before
+  atomic replace, retries sharing errors on the file worker (bounded), and adds a
+  Windows unshared-reader fail-closed/recovery test. Local checks are running.
+- Next: push the Windows fixes, verify new full Windows/Linux CI, update evidence,
+  then review interactive Windows smoke evidence. Phase 2 is not closed yet.
   No authorization for Phase 3 or release.
 - User explicitly decided to finish the roadmap, test, harden and tune the app
   before a stable standalone .exe release. No public alpha/prerelease is assumed;

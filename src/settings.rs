@@ -52,11 +52,31 @@ impl Store {
         }
     }
     fn read(&self) -> Result<Option<Vec<u8>>, Error> {
+        retry_sharing(|| self.read_once())
+    }
+    fn read_once(&self) -> Result<Option<Vec<u8>>, Error> {
         if self.path.file_name().is_none() {
             return Err(Error::NotRegular);
         }
         match fs::symlink_metadata(&self.path) {
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                // Windows may report PATH_NOT_FOUND when an ancestor is a file.
+                // Only a genuinely absent file beneath directory ancestors defaults.
+                for parent in self
+                    .path
+                    .ancestors()
+                    .skip(1)
+                    .filter(|p| !p.as_os_str().is_empty())
+                {
+                    match fs::metadata(parent) {
+                        Ok(m) if m.is_dir() => return Ok(None),
+                        Ok(_) => return Err(Error::NotRegular),
+                        Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                        Err(e) => return Err(io(e)),
+                    }
+                }
+                return Ok(None);
+            }
             Err(e) => return Err(io(e)),
             Ok(m) if !m.file_type().is_file() || m.file_type().is_symlink() => {
                 return Err(Error::NotRegular);
@@ -153,10 +173,22 @@ impl Store {
             .map_err(io)?;
         staged.write_all(raw.as_bytes()).map_err(io)?;
         staged.as_file().sync_all().map_err(io)?;
-        if &self.read()? != expected {
-            return Err(Error::Conflict);
-        }
-        staged.persist(&self.path).map_err(|e| io(e.error))?;
+        // Failed Windows sharing/access errors leave the staged file available.
+        // Recheck the baseline before every bounded retry; never delete the target.
+        let mut pending = Some(staged.into_temp_path());
+        retry_sharing(|| {
+            if &self.read_once()? != expected {
+                return Err(Error::Conflict);
+            }
+            let next = pending.take().ok_or(Error::NotLoaded)?;
+            match next.persist(&self.path) {
+                Ok(()) => Ok(()),
+                Err(error) => {
+                    pending = Some(error.path);
+                    Err(io(error.error))
+                }
+            }
+        })?;
         self.baseline = Some(Some(raw.into_bytes()));
         drop(guard);
         Ok(())
@@ -201,4 +233,25 @@ impl Worker {
     pub fn poll(&self) -> Option<Reply> {
         self.rx.try_recv().ok()
     }
+}
+
+/// Only the dedicated file worker waits here, never the event/render thread.
+/// AccessDenied/PermissionDenied on Windows also covers transient sharing races.
+fn retry_sharing<T>(mut operation: impl FnMut() -> Result<T, Error>) -> Result<T, Error> {
+    for attempt in 0..=20 {
+        match operation() {
+            Err(Error::Io(kind))
+                if cfg!(windows)
+                    && attempt < 20
+                    && matches!(
+                        kind,
+                        std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::WouldBlock
+                    ) =>
+            {
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            result => return result,
+        }
+    }
+    unreachable!("bounded retry returns on its final attempt")
 }

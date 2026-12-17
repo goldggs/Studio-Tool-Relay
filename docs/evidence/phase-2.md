@@ -61,11 +61,17 @@ Regression checks caught and corrected during implementation:
 
 ## Outstanding checks
 
-- Git push is blocked by missing transient authentication in the recovered context.
-  No PAT was persisted to source, environment files, remote URLs or commits.
-- New Windows CI has not run. The intended CI includes formatting, Clippy, full
-  tests and a development-only `phase2-mock-verification-windows-x64` artifact.
-  No release workflow or GitHub Release was added.
+- Implementation ed45775 was pushed after fresh transient authentication. No PAT
+  was persisted to source, environment files, remote URLs or commits.
+- [Initial CI run 49997801977](https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49997801977)
+  passed Linux; Windows formatting/Clippy passed but settings tests caught Windows
+  PATH_NOT_FOUND beneath a regular-file ancestor and transient access-denied during
+  concurrent read/replace. Fix: verify missing-path ancestors, close the staged
+  handle, retry sharing/access errors on the bounded file worker, and recheck the
+  baseline before each replace attempt. A Windows exclusive-sharing test verifies
+  failure leaves disk unchanged and succeeds only after the reader closes.
+  Follow-up Windows/Linux verification is pending. No release workflow or release
+  was added.
 - Interactive Windows terminal review: keyboard parsing, Unicode/font contrast,
   narrow resize, normal/error/panic restoration. Linux PTY and portable snapshots
   do not substitute for this check. Do not label the phase closed yet.

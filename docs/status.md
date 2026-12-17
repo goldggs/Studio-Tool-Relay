@@ -29,8 +29,10 @@ A real Linux PTY subprocess test verifies mock input -> note rejection -> policy
 save -> quit, plus terminal attributes/alternate screen/paste restoration on normal
 return, deliberate error return and panic. No raw panic payload is printed.
 
-**Pending:** push/authentication, Windows CI and an interactive Windows console
-smoke review. The existing CI now has a development-only mock executable artifact
+Implementation ed45775 is pushed. Initial CI passed Linux and Windows fmt/Clippy;
+Windows settings tests caught path and sharing-race issues, now being corrected.
+**Pending:** follow-up Windows/Linux CI and an interactive Windows console smoke
+review. The existing CI now has a development-only mock executable artifact
 step, not a release job. No new Windows binary or Windows success is claimed until
 that run completes. See [Phase 2 evidence](evidence/phase-2.md) and
 [operation/testing](mock-testing.md).

@@ -187,7 +187,22 @@ fn readers_observe_only_complete_yaml_during_replacements() -> Result<(), Box<dy
     let done = stop.clone();
     let reader = std::thread::spawn(move || -> Result<(), String> {
         while !done.load(Ordering::Relaxed) {
-            let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let raw = match fs::read_to_string(&path) {
+                Ok(raw) => raw,
+                Err(e)
+                    if cfg!(windows)
+                        && matches!(
+                            e.kind(),
+                            std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::WouldBlock
+                        ) =>
+                {
+                    // Windows can temporarily refuse a name while replaced file
+                    // handles drain. Atomic visibility never promises open succeeds.
+                    std::thread::yield_now();
+                    continue;
+                }
+                Err(e) => return Err(e.to_string()),
+            };
             Config::parse(&raw).map_err(|e| e.to_string())?;
         }
         Ok(())
@@ -227,5 +242,34 @@ fn worker_backpressure_bounds_unconsumed_work() -> Result<(), Box<dyn std::error
         .count();
     // At most one reply, one job being processed and one queued job.
     assert!((1..=3).contains(&accepted));
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_unshared_reader_fails_closed_and_recovery_succeeds()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = temp();
+    let path = dir.path().join("config.yaml");
+    let mut store = Store::new(path.clone());
+    let config = loaded(&mut store);
+    store.save(&config)?;
+    let before = fs::read(&path)?;
+    // FILE_SHARE_READ only: intentionally prevent replacement while held.
+    let reader = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(1)
+        .open(&path)?;
+    let draft = config.with_permission(id("multi_edit"), Permission::Deny)?;
+    assert!(store.save(&draft).is_err());
+    assert_eq!(fs::read(&path)?, before);
+    assert!(!dir.path().join("config.yaml.lock").exists());
+    drop(reader);
+    store.save(&draft)?;
+    assert_eq!(
+        loaded(&mut store).policy().permission(&id("multi_edit")),
+        Permission::Deny
+    );
     Ok(())
 }
