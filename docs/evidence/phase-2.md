@@ -1,6 +1,9 @@
 # Phase 2 implementation and verification
 
 Date: 2026-12-15. **Implementation built locally; phase verification remains open.**
+Implementation: ed45775; Windows correction: 70dc9a6.
+[Windows/Linux CI 49998834899](https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49998834899)
+passed for 70dc9a6. Interactive Windows console review is still outstanding.
 This records executed checks, not a product release or production Studio bridge.
 
 ## Implemented slice
@@ -33,6 +36,12 @@ python -m unittest discover -s tools -p 'test_*.py'
 
 All pass: **111 Linux Rust integration tests** (70 existing plus 41 new) and
 **3 existing Python helper tests**. New suites: settings 12, UI 25, CLI 3, PTY 1.
+Full CI also passed **111 Windows Rust integration tests** and the three Python
+helper tests, Windows/Linux fmt/Clippy, Windows mock executable creation, and the
+existing developer discovery/downloader/Job Object verification-package steps.
+Windows excludes Unix symlink/PTY tests and adds the unshared-reader and existing
+Job Object tests. The matching totals do not imply identical platform coverage.
+
 The Linux PTY integration test invokes Python with actual built binaries; it is
 not included in the separate three helper-unit-test count.
 
@@ -59,6 +68,21 @@ Regression checks caught and corrected during implementation:
 - Modified approval shortcuts (such as Ctrl+A) being interpreted as plain approval.
 - Overlay paging direction/clamping and long-payload end-of-content accessibility.
 
+## CI artifact provenance
+
+Development artifact: `phase2-mock-verification-windows-x64`, artifact ID 17090607351,
+from CI 49998834899 at source `70dc9a64bcb2ef6087b8d80199fbb0240781ccf7`.
+
+The downloaded original ZIP SHA-256 matched GitHub's artifact digest:
+`3caf46fd4a208dfb4004356f4c22240e362a8ed6a78cea87b4abf93be3a97544`.
+Its executable has an x64 Windows PE header; executable SHA-256:
+`eb2719c5a2f223c2142082a36c81089a4aeae1a446499d0db12f010b0da5bdbf`.
+
+A convenience ZIP flattens only the same executable and guide, adding BUILD.txt and
+SHA256SUMS.txt. It is an internal test package, not a release. No executable was
+run in Linux or asserted to have passed an interactive Windows terminal test.
+Same-publisher digest verification is integrity relative to GitHub, not signing.
+
 ## Outstanding checks
 
 - Implementation ed45775 was pushed after fresh transient authentication. No PAT
@@ -70,8 +94,8 @@ Regression checks caught and corrected during implementation:
   handle, retry sharing/access errors on the bounded file worker, and recheck the
   baseline before each replace attempt. A Windows exclusive-sharing test verifies
   failure leaves disk unchanged and succeeds only after the reader closes.
-  Follow-up Windows/Linux verification is pending. No release workflow or release
-  was added.
+  Follow-up full CI 49998834899 passed on 70dc9a6, including the new Windows
+  unshared-reader fail-closed/recovery test. No release workflow or release was added.
 - Interactive Windows terminal review: keyboard parsing, Unicode/font contrast,
   narrow resize, normal/error/panic restoration. Linux PTY and portable snapshots
   do not substitute for this check. Do not label the phase closed yet.
@@ -84,3 +108,5 @@ Regression checks caught and corrected during implementation:
 - [Configuration/atomic visibility limits](../configuration.md).
 - [Dependency/lifecycle research](../dependencies.md).
 - [Prior foundation evidence](phase-0-1.md), not new Windows proof.
+
+Convenience ZIP SHA-256: `de72fc5cbedac0f4b2a3652b9e4113635186eebcbd794d6849e7d81b661ee1d9`.

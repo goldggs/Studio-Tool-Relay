@@ -9,7 +9,8 @@
   functional exit criteria, with Windows/Linux CI passing at its recorded baseline.
 - **Phase 2 built locally, verification not closed:** explicit `--mock` ratatui UI,
   full exact-request review, focused one-request decisions, separate settings,
-  atomic YAML persistence and nonblocking configuration/event handling.
+  atomic YAML persistence and nonblocking configuration/event handling. Full
+  Windows/Linux CI now passes; interactive Windows console review remains open.
 - **Phases 3-6 not started:** no production Studio launcher, HTTP listener, tunnel,
   downloads or updater. No public app release or app-release workflow was added.
 
@@ -30,11 +31,13 @@ save -> quit, plus terminal attributes/alternate screen/paste restoration on nor
 return, deliberate error return and panic. No raw panic payload is printed.
 
 Implementation ed45775 is pushed. Initial CI passed Linux and Windows fmt/Clippy;
-Windows settings tests caught path and sharing-race issues, now being corrected.
-**Pending:** follow-up Windows/Linux CI and an interactive Windows console smoke
-review. The existing CI now has a development-only mock executable artifact
-step, not a release job. No new Windows binary or Windows success is claimed until
-that run completes. See [Phase 2 evidence](evidence/phase-2.md) and
+Windows settings tests caught path and sharing-race issues, corrected in 70dc9a6.
+[Follow-up CI 49998834899](https://github.com/goldggs/Studio-Tool-Relay/actions/runs/49998834899)
+passed **111 Linux / 111 Windows integration tests**, three Python tests per OS,
+fmt/Clippy and the existing verification-package checks. Its Windows mock test
+executable artifact was downloaded and its published ZIP digest/x64 PE checked.
+**Pending:** an interactive Windows console smoke review. CI artifacts are internal
+development tests, not a release job or product release. See [Phase 2 evidence](evidence/phase-2.md) and
 [operation/testing](mock-testing.md).
 
 ## Implemented foundation

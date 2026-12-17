@@ -19,11 +19,17 @@ state or a user decision changes, especially before pausing a substantial task.
 - User supplied fresh transient authentication; implementation ed45775 was pushed.
   CI 49997801977 passed Linux, Windows fmt/lint passed but two settings tests failed:
   PATH_NOT_FOUND beneath a file and sharing/access-denied during atomic replace.
-- Working fix checks missing-file ancestors, closes the staged handle before
-  atomic replace, retries sharing errors on the file worker (bounded), and adds a
-  Windows unshared-reader fail-closed/recovery test. Local checks are running.
-- Next: push the Windows fixes, verify new full Windows/Linux CI, update evidence,
-  then review interactive Windows smoke evidence. Phase 2 is not closed yet.
+- Fix 70dc9a6 is pushed: missing-file ancestor checks, closed staging handle,
+  bounded Windows sharing retries with baseline rechecks, and Windows unshared-
+  reader fail-closed/recovery regression test. Full CI 49998834899 passed:
+  111 Linux / 111 Windows integration tests, 3 Python per OS, fmt/Clippy and
+  existing verification packages. The new Windows mock test artifact was built.
+- Downloaded artifact 17090607351, matched its published ZIP SHA-256 and x64 PE,
+  then made /home/user/studio-tool-relay-phase2-mock-windows.zip (about 4.8 MB).
+  Contains the unchanged executable/guide plus provenance and checksums, no token.
+- Next: user interactive Windows smoke test, then review the Phase 2 exit. Do not
+  claim interactive Windows terminal restoration/font/resize testing yet.
+  Phase 2 verification is not closed; no authorization for Phase 3 or release.
   No authorization for Phase 3 or release.
 - User explicitly decided to finish the roadmap, test, harden and tune the app
   before a stable standalone .exe release. No public alpha/prerelease is assumed;

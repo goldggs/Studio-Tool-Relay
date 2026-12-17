@@ -1,7 +1,7 @@
 # Studio Tool Relay: implementation phases
 
-Status: Phases 0 and 1 complete under their documented exit criteria. Implementation 11324d6 passed Windows/Linux CI; live Windows discovery/text/image, authenticated Arena/tunnel round trip and controlled-stop endpoint checks passed. Phase 2 is implemented locally; Windows CI and interactive console verification
-remain pending. See ../evidence/phase-2.md and ../evidence/phase-0-1.md.
+Status: Phases 0 and 1 complete under their documented exit criteria. Implementation 11324d6 passed Windows/Linux CI; live Windows discovery/text/image, authenticated Arena/tunnel round trip and controlled-stop endpoint checks passed. Phase 2 is implemented and passes Windows/Linux CI; interactive Windows console
+verification remains pending. See ../evidence/phase-2.md and ../evidence/phase-0-1.md.
 
 ## Working rules
 
@@ -39,8 +39,9 @@ Exit: automated tests prove invalid/denied requests never dispatch, altered payl
 
 ## Phase 2: usable local TUI
 
-Current: implemented locally against an explicitly labelled mock adapter. Linux
-checks pass; Windows CI and interactive smoke verification are not yet recorded.
+Current: implemented against an explicitly labelled mock adapter. Full Windows/
+Linux CI 49998834899 passes on fix 70dc9a6. Interactive Windows console smoke
+verification is not yet recorded.
 Do not call the phase closed until the outstanding checks are reviewed. See
 [Phase 2 evidence](../evidence/phase-2.md).
 

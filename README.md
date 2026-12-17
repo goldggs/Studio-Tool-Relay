@@ -49,7 +49,7 @@ cargo test --locked --all-features
 
 Phases 0 and 1 are complete under their documented exit criteria, including
 Windows/Linux CI and deliberate live Studio/tunnel checks. Phase 2 is implemented
-locally; its Windows CI/interactive verification remains pending.
+and passes Windows/Linux CI; interactive Windows console verification remains pending.
 See [the evidence and limits](docs/evidence/phase-0-1.md).
 
 See [AGENTS.md](AGENTS.md) for the agent documentation index,
